@@ -1,0 +1,61 @@
+name: tmp-restore-content
+"on":
+  push:
+    branches:
+      - repair/audit-2026-12
+permissions:
+  contents: write
+concurrency:
+  group: tmp-restore-content
+  cancel-in-progress: true
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: repair/audit-2026-12
+      - name: Restore plain file content from base64 blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          restore_one() {
+            f="$1"; wantb64="$2"; wantplain="$3"
+            cur="$(git show "HEAD:$f" | sha256sum | cut -d' ' -f1)"
+            if [ "$cur" = "$wantplain" ]; then
+              echo "skip (already plain): $f"
+            elif [ "$cur" = "$wantb64" ]; then
+              git show "HEAD:$f" | base64 -d > "$f"
+              got="$(sha256sum "$f" | cut -d' ' -f1)"
+              if [ "$got" != "$wantplain" ]; then
+                echo "MISMATCH after decode for $f"
+                exit 1
+              fi
+              echo "restored+verified: $f"
+            else
+              echo "UNEXPECTED content for $f (sha256 $cur)"
+              exit 1
+            fi
+          }
+          restore_one "server/env.ts" "c07c823aa648f6e70bd70a81ac976437440790dfb3818690533b55f72b1690d9" "fd9034ae930d84f7c4f9e09e0d7ce316e4cb6369041ade2d9877bb298223791c"
+          restore_one "server/googleAccessToken.ts" "cdbcb62fd5f1bc1afa6842a25417c515545b2801e30cc7f808b152734630e703" "58b0af8e53bb1d6d02bb8df647270df746f801426f67a5cef8275be2d3ad8dcb"
+          restore_one "server.ts" "4ae1bb6bce1763d938ee9c719003cea32af8b1063a35b6cec4601586e554993a" "34226018b36295e84baeb408d50532be613aa96e7ff09fcad7498670710e5d97"
+          restore_one "server/db.ts" "d1d176e151af11a15d165c550c8206b19f4dc31b91d36852758ea134715cc031" "3a7397a2746eb59990b9c0f09c17fac7f38294fe9620dbaf4ad27ac0af712dba"
+          restore_one "server/store.ts" "8e4bfc05380b0194494724926fe70127a1dfa94de5f35a4beb1326ea7fb00246" "ddfcff15895332e4b417b3277d03e785787d77684be2ea611621e2ffa3cfb359"
+          restore_one "src/context/AuthContext.tsx" "ead85caa261987e19d7c0c573fb7e2b8fd2c4451c717561af22a6f4d96f24d3e" "9598a37b1b8d8743833050f65ef1f998512220dedfe7afada8933afbf6b2c026"
+          restore_one "package.json" "53531f46b74b420882d8132fcd12bde7c30b9019f2d3de58e6523d7bf4a62938" "46e3ffb426fc0c30fbbec5fb55d8613d617433733448c01ea0f356368cc617a5"
+          restore_one "render.yaml" "eb25296b857e7c89447f4e2d7ad97bf7cafaed6d2bd688c3b0a7a48183ce455a" "e402ea23f2aba6a1b76413b72945e4c03687d302fc170018c41e8de7465a9dfa"
+          restore_one "android/app/build.gradle" "8ba8400a7bd64e43e19117ad0516442198ba000bc09e95cf6f88db7b2d2158d9" "410625ca88c6f25a6dd8413d99206b2c2a1b949487167d6b20ece3044c7dc9aa"
+          restore_one "android/build.gradle" "f84442fa5f154ab9bb6812c2dea40db7bd63418eb3e7e2f059e4ae36dd0fc431" "ee4b039bfc19e53d8b76784e7be23ecec2d427f94c6eb37f0fa2661caab3c470"
+          restore_one "tests/googleTokenSecurity.test.ts" "c84b07900f0b6b2581b8b28591593f821583741ad4d2b7d0801f6121abc52856" "3408c8ea2d39953614de2d2a14a334906455c687e77ab12366916ac6c907d8eb"
+          restore_one "tests/passwordResetPersistence.test.ts" "23396f0f6d7bad7eef710d4aa9e7a9b682c08581359c58314f816cac51f30a02" "d49dc3bef1853b381512f204deab1731254c4e2818ad0cd9f11a21f55c3a999e"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/tmp-restore-content.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "fix: restore plain file content from base64 blobs [skip ci]"
+            git push origin "HEAD:repair/audit-2026-12"
+          fi
