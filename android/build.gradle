@@ -1,10 +1,1 @@
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
-plugins {
-    id 'com.android.application' version '8.5.2' apply false
-    id 'com.android.library' version '8.5.2' apply false
-    id 'org.jetbrains.kotlin.android' version '2.1.0' apply false
-}
-
-tasks.register('clean', Delete) {
-    delete rootProject.buildDir
-}
+Ly8gVG9wLWxldmVsIGJ1aWxkIGZpbGUgd2hlcmUgeW91IGNhbiBhZGQgY29uZmlndXJhdGlvbiBvcHRpb25zIGNvbW1vbiB0byBhbGwgc3ViLXByb2plY3RzL21vZHVsZXMuCnBsdWdpbnMgewogICAgLy8gQUdQIDguOS54IGlzIHRoZSBtaW5pbXVtIHRoYXQgZnVsbHkgc3VwcG9ydHMgY29tcGlsZVNkay90YXJnZXRTZGsgMzYKICAgIC8vIChhbmRyb2lkLTM2IEFQSXMpOyB0aGUgR3JhZGxlIHdyYXBwZXIgaXMgOC4xMS4xLCB3aGljaCBBR1AgOC45IHJlcXVpcmVzCiAgICAvLyBvciBuZXdlciwgc28gdGhlIHR3byBzdGF5IGluIGxvY2tzdGVwLgogICAgaWQgJ2NvbS5hbmRyb2lkLmFwcGxpY2F0aW9uJyB2ZXJzaW9uICc4LjkuMicgYXBwbHkgZmFsc2UKICAgIGlkICdjb20uYW5kcm9pZC5saWJyYXJ5JyB2ZXJzaW9uICc4LjkuMicgYXBwbHkgZmFsc2UKICAgIGlkICdvcmcuamV0YnJhaW5zLmtvdGxpbi5hbmRyb2lkJyB2ZXJzaW9uICcyLjEuMCcgYXBwbHkgZmFsc2UKfQoKdGFza3MucmVnaXN0ZXIoJ2NsZWFuJywgRGVsZXRlKSB7CiAgICBkZWxldGUgcm9vdFByb2plY3QuYnVpbGREaXIKfQo=
