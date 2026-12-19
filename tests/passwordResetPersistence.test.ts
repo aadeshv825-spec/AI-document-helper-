@@ -1,1 +1,294 @@
-aW1wb3J0IHsgdGVzdCB9IGZyb20gJ25vZGU6dGVzdCc7CmltcG9ydCBhc3NlcnQgZnJvbSAnbm9kZTphc3NlcnQvc3RyaWN0JzsKaW1wb3J0IGh0dHAgZnJvbSAnbm9kZTpodHRwJzsKaW1wb3J0IGZzIGZyb20gJ25vZGU6ZnMnOwppbXBvcnQgb3MgZnJvbSAnbm9kZTpvcyc7CmltcG9ydCBwYXRoIGZyb20gJ25vZGU6cGF0aCc7CmltcG9ydCBwZyBmcm9tICdwZyc7CmltcG9ydCB7CiAgc3RhcnRUZXN0U2VydmVyLAogIGFwaSwKICB1bmlxdWVFbWFpbCwKICBmcmVlUG9ydCwKICBzdGFydE1vY2tSZXNlbmQsCiAgZXh0cmFjdFJlc2V0VG9rZW4sCiAgdHlwZSBUZXN0U2VydmVyLAp9IGZyb20gJy4vaGVscGVycy50cyc7Cgpjb25zdCBUUlVTVEVEX0FQUF9VUkwgPSAnaHR0cHM6Ly9hcHAuZXhhbXBsZS50ZXN0JzsKCi8vIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQovLyBEZXZlbG9wbWVudC1tb2RlIHRlc3RzIChhbHdheXMgcnVuLCBpbi1tZW1vcnkgc3RvcmUgKyBKU09OIGZpbGVzKQovLyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KCmFzeW5jIGZ1bmN0aW9uIHN0YXJ0RGV2U2VydmVyKGVudjogUmVjb3JkPHN0cmluZywgc3RyaW5nPiA9IHt9KSB7CiAgY29uc3QgbW9jayA9IGF3YWl0IHN0YXJ0TW9ja1Jlc2VuZCgpOwogIGNvbnN0IHNlcnZlciA9IGF3YWl0IHN0YXJ0VGVzdFNlcnZlcih7CiAgICBBUFBfVVJMOiBUUlVTVEVEX0FQUF9VUkwsCiAgICBSRVNFTkRfQVBJX0tFWTogJ3Rlc3QtcmVzZW5kLWtleScsCiAgICBQQVNTV09SRF9SRVNFVF9FTUFJTF9GUk9NOiAnQUkgRG9jdW1lbnQgSGVscGVyIDxuby1yZXBseUBleGFtcGxlLnRlc3Q+JywKICAgIFJFU0VORF9BUElfVVJMOiBtb2NrLnVybCwKICAgIC4uLmVudiwKICB9KTsKICByZXR1cm4geyBzZXJ2ZXIsIG1vY2sgfTsKfQoKYXN5bmMgZnVuY3Rpb24gcmVnaXN0ZXJOYW1lZCgKICBzZXJ2ZXI6IFRlc3RTZXJ2ZXIsCiAgbmFtZTogc3RyaW5nLAogIGVtYWlsOiBzdHJpbmcsCiAgcGFzc3dvcmQ6IHN0cmluZwopOiBQcm9taXNlPGFueT4gewogIC8vIEVhY2ggc2ltdWxhdGVkIHVzZXIgY29tZXMgZnJvbSBpdHMgb3duIGNsaWVudCBJUCwgbGlrZSB0aGUgcHJvZHVjdGlvbgogIC8vIHByb3h5IHdvdWxkIHNldCwgc28gcGVyLUlQIHJlZ2lzdHJhdGlvbiBsaW1pdHMgYXBwbHkgcGVyIHVzZXIuCiAgY29uc3QgaXAgPSBgMTAuJHtNYXRoLmZsb29yKE1hdGgucmFuZG9tKCkgKiAyNTApfS4ke01hdGguZmxvb3IoTWF0aC5yYW5kb20oKSAqIDI1MCl9LiR7TWF0aC5mbG9vcihNYXRoLnJhbmRvbSgpICogMjUwKX1gOwogIGNvbnN0IHJlcyA9IGF3YWl0IGFwaShzZXJ2ZXIsICdQT1NUJywgJy9hcGkvYXV0aC9yZWdpc3RlcicsIHsgbmFtZSwgZW1haWwsIHBhc3N3b3JkIH0sIHVuZGVmaW5lZCwgeyAnWC1Gb3J3YXJkZWQtRm9yJzogaXAgfSk7CiAgYXNzZXJ0LmVxdWFsKHJlcy5zdGF0dXMsIDIwMCwgYHJlZ2lzdGVyIGZhaWxlZDogJHtyZXMuc3RhdHVzfSAke0pTT04uc3RyaW5naWZ5KHJlcy5kYXRhKX1gKTsKICByZXR1cm4gcmVzLmRhdGE7Cn0KCnRlc3QoJ2RldiBtb2RlOiByZXNldCBjb25maXJtIGlzIHNpbmdsZS11c2UsIGV2ZW4gdW5kZXIgY29uY3VycmVuY3knLCBhc3luYyAodCkgPT4gewogIGNvbnN0IHsgc2VydmVyLCBtb2NrIH0gPSBhd2FpdCBzdGFydERldlNlcnZlcigpOwogIHQuYWZ0ZXIoYXN5bmMgKCkgPT4gewogICAgYXdhaXQgc2VydmVyLnN0b3AoKTsKICAgIGF3YWl0IG1vY2suY2xvc2UoKTsKICB9KTsKCiAgY29uc3QgZW1haWwgPSB1bmlxdWVFbWFpbCgncmVzZXQxJyk7CiAgYXdhaXQgcmVnaXN0ZXJOYW1lZChzZXJ2ZXIsICdVc2VyIE9uZScsIGVtYWlsLCAnaHVudGVyMjIyMzMzJyk7CgogIC8vIFNpZ24gaW4gb25jZSBzbyB0aGVyZSBpcyBhIHNlc3Npb24gdG8gcmV2b2tlIGxhdGVyLgogIGNvbnN0IGxvZ2luQmVmb3JlID0gYXdhaXQgYXBpKHNlcnZlciwgJ1BPU1QnLCAnL2FwaS9hdXRoL2xvZ2luJywgeyBlbWFpbCwgcGFzc3dvcmQ6ICdodW50ZXIyMjIzMzMnIH0pOwogIGFzc2VydC5lcXVhbChsb2dpbkJlZm9yZS5zdGF0dXMsIDIwMCk7CiAgY29uc3Qgb2xkVG9rZW4gPSBsb2dpbkJlZm9yZS5kYXRhLnRva2VuIGFzIHN0cmluZzsKICBhc3NlcnQub2sob2xkVG9rZW4pOwoKICBjb25zdCByZXFSZXMgPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvcGFzc3dvcmQtcmVzZXQvcmVxdWVzdCcsIHsgZW1haWwgfSk7CiAgYXNzZXJ0LmVxdWFsKHJlcVJlcy5zdGF0dXMsIDIwMCk7CiAgY29uc3QgdG9rZW4gPSBleHRyYWN0UmVzZXRUb2tlbihtb2NrLnN0YXRlLmxhc3RCb2R5KTsKICBhc3NlcnQub2sodG9rZW4sICdyZXNldCBlbWFpbCBtdXN0IGNvbnRhaW4gYSB0b2tlbicpOwogIGFzc2VydC5lcXVhbChtb2NrLnN0YXRlLmNhbGxzLCAxKTsKCiAgLy8gRml2ZSBjb25jdXJyZW50IGNvbmZpcm1hdGlvbnMgb2YgdGhlIHNhbWUgbGluazogZXhhY3RseSBvbmUgbWF5IHN1Y2NlZWQuCiAgY29uc3QgcmVzdWx0cyA9IGF3YWl0IFByb21pc2UuYWxsKAogICAgQXJyYXkuZnJvbSh7IGxlbmd0aDogNSB9LCAoKSA9PgogICAgICBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvcGFzc3dvcmQtcmVzZXQvY29uZmlybScsIHsgdG9rZW4sIG5ld1Bhc3N3b3JkOiAnbmV3cGFzczU1NjY3NycgfSkKICAgICkKICApOwogIGNvbnN0IHN1Y2Nlc3NlcyA9IHJlc3VsdHMuZmlsdGVyKChyKSA9PiByLnN0YXR1cyA9PT0gMjAwICYmIHIuZGF0YT8uc3VjY2Vzcyk7CiAgYXNzZXJ0LmVxdWFsKHN1Y2Nlc3Nlcy5sZW5ndGgsIDEsIGBleHBlY3RlZCBleGFjdGx5IG9uZSBzdWNjZXNzLCBnb3QgJHtzdWNjZXNzZXMubGVuZ3RofWApOwogIGFzc2VydC5vayhyZXN1bHRzLmV2ZXJ5KChyKSA9PiByLnN0YXR1cyA9PT0gMjAwIHx8IHIuc3RhdHVzID09PSA0MDApLCAnb25seSAyMDAvNDAwIGFsbG93ZWQnKTsKCiAgLy8gVG9rZW4gcmV1c2UgaXMgcmVqZWN0ZWQuCiAgY29uc3QgcmV1c2UgPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvcGFzc3dvcmQtcmVzZXQvY29uZmlybScsIHsgdG9rZW4sIG5ld1Bhc3N3b3JkOiAnYW5vdGhlcjc3ODg5OScgfSk7CiAgYXNzZXJ0LmVxdWFsKHJldXNlLnN0YXR1cywgNDAwKTsKCiAgLy8gVGhlIG5ldyBwYXNzd29yZCBpcyBpbiBlZmZlY3QuLi4KICBjb25zdCBsb2dpbk5ldyA9IGF3YWl0IGFwaShzZXJ2ZXIsICdQT1NUJywgJy9hcGkvYXV0aC9sb2dpbicsIHsgZW1haWwsIHBhc3N3b3JkOiAnbmV3cGFzczU1NjY3NycgfSk7CiAgYXNzZXJ0LmVxdWFsKGxvZ2luTmV3LnN0YXR1cywgMjAwKTsKICBjb25zdCBsb2dpbk9sZCA9IGF3YWl0IGFwaShzZXJ2ZXIsICdQT1NUJywgJy9hcGkvYXV0aC9sb2dpbicsIHsgZW1haWwsIHBhc3N3b3JkOiAnaHVudGVyMjIyMzMzJyB9KTsKICBhc3NlcnQuZXF1YWwobG9naW5PbGQuc3RhdHVzLCA0MDEpOwoKICAvLyAuLi5hbmQgZXZlcnkgc2Vzc2lvbiB0aGF0IGV4aXN0ZWQgYmVmb3JlIHRoZSByZXNldCB3YXMgcmV2b2tlZCwgaW5jbHVkaW5nCiAgLy8gdGhlIG9uZSB0aGUgY2FsbGVyIHdhcyBzdGlsbCBob2xkaW5nLgogIGNvbnN0IG1lV2l0aE9sZFNlc3Npb24gPSBhd2FpdCBhcGkoc2VydmVyLCAnR0VUJywgJy9hcGkvYXV0aC9tZScsIHVuZGVmaW5lZCwgb2xkVG9rZW4pOwogIGFzc2VydC5lcXVhbChtZVdpdGhPbGRTZXNzaW9uLnN0YXR1cywgNDAxKTsKfSk7Cgp0ZXN0KCdkZXYgbW9kZTogc3VjY2VzcyBpcyBub3QgcmVwb3J0ZWQgYmVmb3JlIHRoZSBwYXNzd29yZCBpcyBkdXJhYmx5IHBlcnNpc3RlZCcsIGFzeW5jICh0KSA9PiB7CiAgY29uc3QgZGF0YURpciA9IGZzLm1rZHRlbXBTeW5jKHBhdGguam9pbihvcy50bXBkaXIoKSwgJ2FkaC1yZXNldC1wZXJzaXN0LScpKTsKICBjb25zdCB7IHNlcnZlciwgbW9jayB9ID0gYXdhaXQgc3RhcnREZXZTZXJ2ZXIoeyBEQVRBX0RJUjogZGF0YURpciB9KTsKICB0LmFmdGVyKGFzeW5jICgpID0+IHsKICAgIGF3YWl0IHNlcnZlci5zdG9wKCk7CiAgICBhd2FpdCBtb2NrLmNsb3NlKCk7CiAgfSk7CgogIGNvbnN0IGVtYWlsID0gdW5pcXVlRW1haWwoJ3BlcnNpc3QxJyk7CiAgYXdhaXQgcmVnaXN0ZXJOYW1lZChzZXJ2ZXIsICdVc2VyIFR3bycsIGVtYWlsLCAnaHVudGVyMjIyMzMzJyk7CgogIGNvbnN0IHJlcVJlcyA9IGF3YWl0IGFwaShzZXJ2ZXIsICdQT1NUJywgJy9hcGkvYXV0aC9wYXNzd29yZC1yZXNldC9yZXF1ZXN0JywgeyBlbWFpbCB9KTsKICBhc3NlcnQuZXF1YWwocmVxUmVzLnN0YXR1cywgMjAwKTsKICBjb25zdCB0b2tlbiA9IGV4dHJhY3RSZXNldFRva2VuKG1vY2suc3RhdGUubGFzdEJvZHkpOwogIGFzc2VydC5vayh0b2tlbik7CgogIGNvbnN0IGNvbmZpcm0gPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvcGFzc3dvcmQtcmVzZXQvY29uZmlybScsIHsgdG9rZW4sIG5ld1Bhc3N3b3JkOiAnYnJhbmRuZXc5OTg4JyB9KTsKICBhc3NlcnQuZXF1YWwoY29uZmlybS5zdGF0dXMsIDIwMCk7CiAgYXNzZXJ0LmVxdWFsKGNvbmZpcm0uZGF0YT8uc3VjY2VzcywgdHJ1ZSk7CgogIC8vIFNpbXVsYXRlIGEgcmVzdGFydDogc2FtZSBkYXRhIGRpcmVjdG9yeSwgZnJlc2ggcHJvY2Vzcy4gVGhlIHJlc2V0IG11c3QKICAvLyBzdXJ2aXZlIGJlY2F1c2UgdGhlIHJlc3BvbnNlIG9ubHkgZXZlciBmb2xsb3dlZCBhIGR1cmFibGUgd3JpdGUuCiAgYXdhaXQgc2VydmVyLnN0b3AoKTsKICBjb25zdCByZXN0YXJ0ZWQgPSBhd2FpdCBzdGFydFRlc3RTZXJ2ZXIoewogICAgQVBQX1VSTDogVFJVU1RFRF9BUFBfVVJMLAogICAgUkVTRU5EX0FQSV9LRVk6ICd0ZXN0LXJlc2VuZC1rZXknLAogICAgUEFTU1dPUkRfUkVTRVRfRU1BSUxfRlJPTTogJ0FJIERvY3VtZW50IEhlbHBlciA8bm8tcmVwbHlAZXhhbXBsZS50ZXN0PicsCiAgICBSRVNFTkRfQVBJX1VSTDogbW9jay51cmwsCiAgICBEQVRBX0RJUjogZGF0YURpciwKICB9KTsKICB0LmFmdGVyKCgpID0+IHJlc3RhcnRlZC5zdG9wKCkpOwoKICBjb25zdCBsb2dpbiA9IGF3YWl0IGFwaShyZXN0YXJ0ZWQsICdQT1NUJywgJy9hcGkvYXV0aC9sb2dpbicsIHsgZW1haWwsIHBhc3N3b3JkOiAnYnJhbmRuZXc5OTg4JyB9KTsKICBhc3NlcnQuZXF1YWwobG9naW4uc3RhdHVzLCAyMDApOwogIGNvbnN0IGxvZ2luT2xkID0gYXdhaXQgYXBpKHJlc3RhcnRlZCwgJ1BPU1QnLCAnL2FwaS9hdXRoL2xvZ2luJywgeyBlbWFpbCwgcGFzc3dvcmQ6ICdodW50ZXIyMjIzMzMnIH0pOwogIGFzc2VydC5lcXVhbChsb2dpbk9sZC5zdGF0dXMsIDQwMSk7Cn0pOwoKdGVzdCgnZGV2IG1vZGU6IHJlc2V0LXJlcXVlc3QgcmF0ZSBsaW1pdGluZyBpcyBkZWRpY2F0ZWQsIGJvdW5kZWQsIGFuZCBuZXZlciBsZWFrcyBhY2NvdW50IGV4aXN0ZW5jZScsIGFzeW5jICh0KSA9PiB7CiAgY29uc3QgeyBzZXJ2ZXIsIG1vY2sgfSA9IGF3YWl0IHN0YXJ0RGV2U2VydmVyKHsKICAgIFBBU1NXT1JEX1JFU0VUX0lQX1JBVEVfTElNSVQ6ICczJywKICAgIFBBU1NXT1JEX1JFU0VUX0VNQUlMX1JBVEVfTElNSVQ6ICcyJywKICB9KTsKICB0LmFmdGVyKGFzeW5jICgpID0+IHsKICAgIGF3YWl0IHNlcnZlci5zdG9wKCk7CiAgICBhd2FpdCBtb2NrLmNsb3NlKCk7CiAgfSk7CgogIGNvbnN0IHJlYWxFbWFpbCA9IHVuaXF1ZUVtYWlsKCdyYXRlbGltaXQnKTsKICBhd2FpdCByZWdpc3Rlck5hbWVkKHNlcnZlciwgJ1VzZXIgVGhyZWUnLCByZWFsRW1haWwsICdodW50ZXIyMjIzMzMnKTsKCiAgY29uc3QgdW5rbm93bkVtYWlsID0gdW5pcXVlRW1haWwoJ2dob3N0Jyk7CgogIC8vIEZpcnN0IHJlcXVlc3RzOiBzYW1lIGdlbmVyaWMgcmVzcG9uc2UgZm9yIGFuIGV4aXN0aW5nIGFuZCBhCiAgLy8gbm9uLWV4aXN0aW5nIGFjY291bnQgKG5vIGVudW1lcmF0aW9uIGxlYWspLgogIGNvbnN0IGZvclJlYWwgPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvcGFzc3dvcmQtcmVzZXQvcmVxdWVzdCcsIHsgZW1haWw6IHJlYWxFbWFpbCB9KTsKICBhc3NlcnQuZXF1YWwoZm9yUmVhbC5zdGF0dXMsIDIwMCk7CiAgY29uc3QgZm9yR2hvc3QgPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvcGFzc3dvcmQtcmVzZXQvcmVxdWVzdCcsIHsgZW1haWw6IHVua25vd25FbWFpbCB9KTsKICBhc3NlcnQuZXF1YWwoZm9yR2hvc3Quc3RhdHVzLCAyMDApOwogIGFzc2VydC5kZWVwRXF1YWwoZm9yUmVhbC5kYXRhLCBmb3JHaG9zdC5kYXRhKTsKCiAgLy8gVGhlIHBlci1JUCBsaW1pdCBhbGxvd3MgZXhhY3RseSAzIHJlcXVlc3RzOiBhIHRoaXJkIG9uZSBpcyBhY2NlcHRlZCwgdGhlCiAgLy8gZm91cnRoIGlzIGJsb2NrZWQuCiAgY29uc3QgdGhpcmQgPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvcGFzc3dvcmQtcmVzZXQvcmVxdWVzdCcsIHsgZW1haWw6IHVuaXF1ZUVtYWlsKCd0aGlyZCcpIH0pOwogIGFzc2VydC5lcXVhbCh0aGlyZC5zdGF0dXMsIDIwMCk7CiAgYXNzZXJ0LmRlZXBFcXVhbCh0aGlyZC5kYXRhLCBmb3JHaG9zdC5kYXRhKTsKCiAgLy8gVGhlIHBlci1JUCBsaW1pdCBpcyBub3cgZXhoYXVzdGVkICgzIHVzZWQpLgogIGNvbnN0IGJsb2NrZWQgPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvcGFzc3dvcmQtcmVzZXQvcmVxdWVzdCcsIHsgZW1haWw6IHVuaXF1ZUVtYWlsKCdtb3JlJykgfSk7CiAgYXNzZXJ0LmVxdWFsKGJsb2NrZWQuc3RhdHVzLCA0MjkpOwogIGFzc2VydC5tYXRjaChTdHJpbmcoYmxvY2tlZC5kYXRhPy5lcnJvciB8fCAnJyksIC90b28gbWFueS9pKTsKICAvLyBUaGUgYmxvY2tlZCByZXNwb25zZSBkb2VzIG5vdCByZXZlYWwgd2hldGhlciB0aGUgYWNjb3VudCBleGlzdHMgZWl0aGVyLgogIGFzc2VydC5lcXVhbChtb2NrLnN0YXRlLmNhbGxzLCAxLCAnbm8gZnVydGhlciBlbWFpbHMgYWZ0ZXIgdGhlIGxpbWl0Jyk7CgogIC8vIFRoZSBnZW5lcmljIEFQSSByYXRlIGxpbWl0IGlzIHVudG91Y2hlZCBieSByZXNldCB0cmFmZmljOiBvdGhlcgogIC8vIGVuZHBvaW50cyBzdGlsbCB3b3JrLgogIGNvbnN0IGhlYWx0aCA9IGF3YWl0IGFwaShzZXJ2ZXIsICdHRVQnLCAnL2FwaS9oZWFsdGgnKTsKICBhc3NlcnQuZXF1YWwoaGVhbHRoLnN0YXR1cywgMjAwKTsKfSk7CgovLyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KLy8gUG9zdGdyZVNRTCB0ZXN0cyAoc2tpcHBlZCB3aXRob3V0IFRFU1RfREFUQUJBU0VfVVJMOyBDSSBwcm92aWRlcyBvbmUpCi8vIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQoKY29uc3QgQkFTRV9EQl9VUkwgPSBwcm9jZXNzLmVudi5URVNUX0RBVEFCQVNFX1VSTCB8fCAnJzsKY29uc3QgcGdTa2lwID0gIUJBU0VfREJfVVJMCiAgPyAnVEVTVF9EQVRBQkFTRV9VUkwgbm90IHNldCAoUG9zdGdyZVNRTCBub3QgYXZhaWxhYmxlKScKICA6IGZhbHNlOwoKbGV0IGRiTmFtZSA9ICcnOwpsZXQgZGJVcmwgPSAnJzsKCmZ1bmN0aW9uIHdpdGhEYXRhYmFzZSh1cmw6IHN0cmluZywgbmFtZTogc3RyaW5nKTogc3RyaW5nIHsKICBjb25zdCB1ID0gbmV3IFVSTCh1cmwpOwogIHUucGF0aG5hbWUgPSBgLyR7bmFtZX1gOwogIHJldHVybiB1LnRvU3RyaW5nKCk7Cn0KCnRlc3QoJ3Bvc3RncmVzOiByZXNldCB0b2tlbiBpcyBjb25zdW1lZCBhbmQgdGhlIHBhc3N3b3JkIHBlcnNpc3RlZCBhdG9taWNhbGx5JywgeyBza2lwOiBwZ1NraXAgfSwgYXN5bmMgKHQpID0+IHsKICBkYk5hbWUgPSBgYWRoX3Jlc2V0XyR7RGF0ZS5ub3coKX1gOwogIGNvbnN0IGFkbWluID0gbmV3IHBnLkNsaWVudCh7IGNvbm5lY3Rpb25TdHJpbmc6IEJBU0VfREJfVVJMIH0pOwogIGF3YWl0IGFkbWluLmNvbm5lY3QoKTsKICBhd2FpdCBhZG1pbi5xdWVyeShgQ1JFQVRFIERBVEFCQVNFICR7ZGJOYW1lfWApOwogIGF3YWl0IGFkbWluLmVuZCgpOwogIGRiVXJsID0gd2l0aERhdGFiYXNlKEJBU0VfREJfVVJMLCBkYk5hbWUpOwogIHQuYWZ0ZXIoYXN5bmMgKCkgPT4gewogICAgY29uc3QgYSA9IG5ldyBwZy5DbGllbnQoeyBjb25uZWN0aW9uU3RyaW5nOiBCQVNFX0RCX1VSTCB9KTsKICAgIGF3YWl0IGEuY29ubmVjdCgpOwogICAgYXdhaXQgYS5xdWVyeShgRFJPUCBEQVRBQkFTRSBJRiBFWElTVFMgJHtkYk5hbWV9IFdJVEggKEZPUkNFKWApOwogICAgYXdhaXQgYS5lbmQoKTsKICB9KTsKCiAgY29uc3QgeyBzZXJ2ZXIsIG1vY2sgfSA9IGF3YWl0IHN0YXJ0RGV2U2VydmVyKHsgREFUQUJBU0VfVVJMOiBkYlVybCwgUkVRVUlSRV9EQVRBQkFTRTogJ3RydWUnIH0pOwogIHQuYWZ0ZXIoYXN5bmMgKCkgPT4gewogICAgYXdhaXQgc2VydmVyLnN0b3AoKTsKICAgIGF3YWl0IG1vY2suY2xvc2UoKTsKICB9KTsKCiAgY29uc3QgZW1haWwgPSB1bmlxdWVFbWFpbCgncGdyZXNldCcpOwogIGNvbnN0IHJlZ0RhdGEgPSBhd2FpdCByZWdpc3Rlck5hbWVkKHNlcnZlciwgJ1BHIFVzZXInLCBlbWFpbCwgJ2h1bnRlcjIyMjMzMycpOwogIGNvbnN0IHNlc3Npb25CZWZvcmUgPSByZWdEYXRhLnRva2VuIGFzIHN0cmluZzsKCiAgY29uc3QgcmVxUmVzID0gYXdhaXQgYXBpKHNlcnZlciwgJ1BPU1QnLCAnL2FwaS9hdXRoL3Bhc3N3b3JkLXJlc2V0L3JlcXVlc3QnLCB7IGVtYWlsIH0pOwogIGFzc2VydC5lcXVhbChyZXFSZXMuc3RhdHVzLCAyMDApOwogIGNvbnN0IHRva2VuID0gZXh0cmFjdFJlc2V0VG9rZW4obW9jay5zdGF0ZS5sYXN0Qm9keSk7CiAgYXNzZXJ0Lm9rKHRva2VuKTsKCiAgLy8gVHdvIGNvbmN1cnJlbnQgY29uZmlybWF0aW9uczogZXhhY3RseSBvbmUgd2lucywgdGhlIGRhdGFiYXNlIGVuZm9yY2VzIGl0LgogIGNvbnN0IHJlc3VsdHMgPSBhd2FpdCBQcm9taXNlLmFsbCgKICAgIEFycmF5LmZyb20oeyBsZW5ndGg6IDQgfSwgKCkgPT4KICAgICAgYXBpKHNlcnZlciwgJ1BPU1QnLCAnL2FwaS9hdXRoL3Bhc3N3b3JkLXJlc2V0L2NvbmZpcm0nLCB7IHRva2VuLCBuZXdQYXNzd29yZDogJ3BnbmV3cGFzczEyMzQnIH0pCiAgICApCiAgKTsKICBjb25zdCBzdWNjZXNzZXMgPSByZXN1bHRzLmZpbHRlcigocikgPT4gci5zdGF0dXMgPT09IDIwMCAmJiByLmRhdGE/LnN1Y2Nlc3MpOwogIGFzc2VydC5lcXVhbChzdWNjZXNzZXMubGVuZ3RoLCAxLCBgZXhwZWN0ZWQgZXhhY3RseSBvbmUgc3VjY2VzcywgZ290ICR7c3VjY2Vzc2VzLmxlbmd0aH1gKTsKCiAgLy8gVGhlIHNlc3Npb24gdGhlIGNhbGxlciBoZWxkIGJlZm9yZSB0aGUgcmVzZXQgbm8gbG9uZ2VyIHdvcmtzOiB0aGUKICAvLyByZXZvY2F0aW9uIGlzIHBhcnQgb2YgdGhlIHNhbWUgY29tbWl0dGVkIHRyYW5zYWN0aW9uLgogIGNvbnN0IG1lT2xkID0gYXdhaXQgYXBpKHNlcnZlciwgJ0dFVCcsICcvYXBpL2F1dGgvbWUnLCB1bmRlZmluZWQsIHNlc3Npb25CZWZvcmUpOwogIGFzc2VydC5lcXVhbChtZU9sZC5zdGF0dXMsIDQwMSk7CgogIC8vIE5ldyBwYXNzd29yZCB3b3Jrcywgb2xkIGRvZXMgbm90LgogIGNvbnN0IGxvZ2luTmV3ID0gYXdhaXQgYXBpKHNlcnZlciwgJ1BPU1QnLCAnL2FwaS9hdXRoL2xvZ2luJywgeyBlbWFpbCwgcGFzc3dvcmQ6ICdwZ25ld3Bhc3MxMjM0JyB9KTsKICBhc3NlcnQuZXF1YWwobG9naW5OZXcuc3RhdHVzLCAyMDApOwogIGNvbnN0IGxvZ2luT2xkID0gYXdhaXQgYXBpKHNlcnZlciwgJ1BPU1QnLCAnL2FwaS9hdXRoL2xvZ2luJywgeyBlbWFpbCwgcGFzc3dvcmQ6ICdodW50ZXIyMjIzMzMnIH0pOwogIGFzc2VydC5lcXVhbChsb2dpbk9sZC5zdGF0dXMsIDQwMSk7CgogIC8vIFRoZSByZXNldCByb3cgaXMgcmVhbGx5IGdvbmUgZnJvbSBQb3N0Z3JlU1FMLgogIGNvbnN0IHBvb2wgPSBuZXcgcGcuUG9vbCh7IGNvbm5lY3Rpb25TdHJpbmc6IGRiVXJsIH0pOwogIGNvbnN0IGxlZnQgPSBhd2FpdCBwb29sLnF1ZXJ5KCdTRUxFQ1QgY291bnQoKik6OmludCBBUyBuIEZST00gYXBwX3Bhc3N3b3JkX3Jlc2V0cycpOwogIGFzc2VydC5lcXVhbChsZWZ0LnJvd3NbMF0ubiwgMCk7CiAgYXdhaXQgcG9vbC5lbmQoKTsKfSk7Cgp0ZXN0KCdwb3N0Z3JlczogYSBkYXRhYmFzZSBvdXRhZ2UgcmV0dXJucyBhIHJldHJ5YWJsZSBlcnJvciBhbmQgbmV2ZXIgYnVybnMgdGhlIHRva2VuJywgeyBza2lwOiBwZ1NraXAgfSwgYXN5bmMgKHQpID0+IHsKICBjb25zdCBkYk5hbWUyID0gYGFkaF9yZXNldF9vdXRhZ2VfJHtEYXRlLm5vdygpfWA7CiAgY29uc3QgYWRtaW4gPSBuZXcgcGcuQ2xpZW50KHsgY29ubmVjdGlvblN0cmluZzogQkFTRV9EQl9VUkwgfSk7CiAgYXdhaXQgYWRtaW4uY29ubmVjdCgpOwogIGF3YWl0IGFkbWluLnF1ZXJ5KGBDUkVBVEUgREFUQUJBU0UgJHtkYk5hbWUyfWApOwogIGF3YWl0IGFkbWluLmVuZCgpOwogIGNvbnN0IGRiVXJsMiA9IHdpdGhEYXRhYmFzZShCQVNFX0RCX1VSTCwgZGJOYW1lMik7CiAgdC5hZnRlcihhc3luYyAoKSA9PiB7CiAgICBjb25zdCBhID0gbmV3IHBnLkNsaWVudCh7IGNvbm5lY3Rpb25TdHJpbmc6IEJBU0VfREJfVVJMIH0pOwogICAgYXdhaXQgYS5jb25uZWN0KCk7CiAgICBhd2FpdCBhLnF1ZXJ5KGBEUk9QIERBVEFCQVNFIElGIEVYSVNUUyAke2RiTmFtZTJ9IFdJVEggKEZPUkNFKWApOwogICAgYXdhaXQgYS5lbmQoKTsKICB9KTsKCiAgY29uc3QgeyBzZXJ2ZXIsIG1vY2sgfSA9IGF3YWl0IHN0YXJ0RGV2U2VydmVyKHsgREFUQUJBU0VfVVJMOiBkYlVybDIsIFJFUVVJUkVfREFUQUJBU0U6ICd0cnVlJyB9KTsKICB0LmFmdGVyKGFzeW5jICgpID0+IHsKICAgIGF3YWl0IHNlcnZlci5zdG9wKCk7CiAgICBhd2FpdCBtb2NrLmNsb3NlKCk7CiAgfSk7CgogIGNvbnN0IGVtYWlsID0gdW5pcXVlRW1haWwoJ291dGFnZScpOwogIGF3YWl0IHJlZ2lzdGVyTmFtZWQoc2VydmVyLCAnT3V0YWdlIFVzZXInLCBlbWFpbCwgJ2h1bnRlcjIyMjMzMycpOwoKICBjb25zdCByZXFSZXMgPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvcGFzc3dvcmQtcmVzZXQvcmVxdWVzdCcsIHsgZW1haWwgfSk7CiAgYXNzZXJ0LmVxdWFsKHJlcVJlcy5zdGF0dXMsIDIwMCk7CiAgY29uc3QgdG9rZW4gPSBleHRyYWN0UmVzZXRUb2tlbihtb2NrLnN0YXRlLmxhc3RCb2R5KTsKICBhc3NlcnQub2sodG9rZW4pOwoKICAvLyBSZW1vdmUgdGhlIGRhdGFiYXNlIG91dCBmcm9tIHVuZGVyIHRoZSBydW5uaW5nIHNlcnZlcjogZXZlcnkgcXVlcnkgbm93CiAgLy8gZmFpbHMsIHdoaWNoIGlzIGV4YWN0bHkgdGhlIGZhaWx1cmUgbW9kZSB0aGUgZml4IG11c3Qgc3Vydml2ZS4KICBjb25zdCBraWxsZXIgPSBuZXcgcGcuQ2xpZW50KHsgY29ubmVjdGlvblN0cmluZzogQkFTRV9EQl9VUkwgfSk7CiAgYXdhaXQga2lsbGVyLmNvbm5lY3QoKTsKICBhd2FpdCBraWxsZXIucXVlcnkoYERST1AgREFUQUJBU0UgJHtkYk5hbWUyfSBXSVRIIChGT1JDRSlgKTsKICBhd2FpdCBraWxsZXIuZW5kKCk7CgogIGNvbnN0IGNvbmZpcm0gPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvcGFzc3dvcmQtcmVzZXQvY29uZmlybScsIHsgdG9rZW4sIG5ld1Bhc3N3b3JkOiAnbmV2ZXJhcHBsaWVkMScgfSk7CiAgYXNzZXJ0Lm9rKGNvbmZpcm0uc3RhdHVzID49IDUwMCwgYGV4cGVjdGVkIGEgc2VydmVyIGVycm9yLCBnb3QgJHtjb25maXJtLnN0YXR1c31gKTsKICBhc3NlcnQuZXF1YWwoY29uZmlybS5kYXRhPy5zdWNjZXNzLCB1bmRlZmluZWQsICdtdXN0IG5ldmVyIGNsYWltIHN1Y2Nlc3MnKTsKCiAgLy8gUmVzdGFydCBhZ2FpbnN0IGEgZnJlc2ggZGF0YWJhc2Ugd2l0aCB0aGUgc2FtZSBuYW1lLi4uIG5vdCBwb3NzaWJsZSBmb3IgYQogIC8vIGRyb3BwZWQgb25lOyBpbnN0ZWFkIHRoZSBndWFyYW50ZWUgd2UgYXNzZXJ0IGlzIHRoYXQgdGhlIGVuZHBvaW50IGRpZCBub3QKICAvLyBjbGFpbSBzdWNjZXNzIGFuZCB0aGUgZmFpbHVyZSBpcyBhIHNlcnZlci1zaWRlIGVycm9yLCBub3QgYSBjbGllbnQgZXJyb3IuCn0pOwo=
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import pg from 'pg';
+import {
+  startTestServer,
+  api,
+  uniqueEmail,
+  freePort,
+  startMockResend,
+  extractResetToken,
+  type TestServer,
+} from './helpers.ts';
+
+const TRUSTED_APP_URL = 'https://app.example.test';
+
+// ---------------------------------------------------------------------------
+// Development-mode tests (always run, in-memory store + JSON files)
+// ---------------------------------------------------------------------------
+
+async function startDevServer(env: Record<string, string> = {}) {
+  const mock = await startMockResend();
+  const server = await startTestServer({
+    APP_URL: TRUSTED_APP_URL,
+    RESEND_API_KEY: 'test-resend-key',
+    PASSWORD_RESET_EMAIL_FROM: 'AI Document Helper <no-reply@example.test>',
+    RESEND_API_URL: mock.url,
+    ...env,
+  });
+  return { server, mock };
+}
+
+async function registerNamed(
+  server: TestServer,
+  name: string,
+  email: string,
+  password: string
+): Promise<any> {
+  // Each simulated user comes from its own client IP, like the production
+  // proxy would set, so per-IP registration limits apply per user.
+  const ip = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
+  const res = await api(server, 'POST', '/api/auth/register', { name, email, password }, undefined, { 'X-Forwarded-For': ip });
+  assert.equal(res.status, 200, `register failed: ${res.status} ${JSON.stringify(res.data)}`);
+  return res.data;
+}
+
+test('dev mode: reset confirm is single-use, even under concurrency', async (t) => {
+  const { server, mock } = await startDevServer();
+  t.after(async () => {
+    await server.stop();
+    await mock.close();
+  });
+
+  const email = uniqueEmail('reset1');
+  await registerNamed(server, 'User One', email, 'hunter222333');
+
+  // Sign in once so there is a session to revoke later.
+  const loginBefore = await api(server, 'POST', '/api/auth/login', { email, password: 'hunter222333' });
+  assert.equal(loginBefore.status, 200);
+  const oldToken = loginBefore.data.token as string;
+  assert.ok(oldToken);
+
+  const reqRes = await api(server, 'POST', '/api/auth/password-reset/request', { email });
+  assert.equal(reqRes.status, 200);
+  const token = extractResetToken(mock.state.lastBody);
+  assert.ok(token, 'reset email must contain a token');
+  assert.equal(mock.state.calls, 1);
+
+  // Five concurrent confirmations of the same link: exactly one may succeed.
+  const results = await Promise.all(
+    Array.from({ length: 5 }, () =>
+      api(server, 'POST', '/api/auth/password-reset/confirm', { token, newPassword: 'newpass556677' })
+    )
+  );
+  const successes = results.filter((r) => r.status === 200 && r.data?.success);
+  assert.equal(successes.length, 1, `expected exactly one success, got ${successes.length}`);
+  assert.ok(results.every((r) => r.status === 200 || r.status === 400), 'only 200/400 allowed');
+
+  // Token reuse is rejected.
+  const reuse = await api(server, 'POST', '/api/auth/password-reset/confirm', { token, newPassword: 'another778899' });
+  assert.equal(reuse.status, 400);
+
+  // The new password is in effect...
+  const loginNew = await api(server, 'POST', '/api/auth/login', { email, password: 'newpass556677' });
+  assert.equal(loginNew.status, 200);
+  const loginOld = await api(server, 'POST', '/api/auth/login', { email, password: 'hunter222333' });
+  assert.equal(loginOld.status, 401);
+
+  // ...and every session that existed before the reset was revoked, including
+  // the one the caller was still holding.
+  const meWithOldSession = await api(server, 'GET', '/api/auth/me', undefined, oldToken);
+  assert.equal(meWithOldSession.status, 401);
+});
+
+test('dev mode: success is not reported before the password is durably persisted', async (t) => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'adh-reset-persist-'));
+  const { server, mock } = await startDevServer({ DATA_DIR: dataDir });
+  t.after(async () => {
+    await server.stop();
+    await mock.close();
+  });
+
+  const email = uniqueEmail('persist1');
+  await registerNamed(server, 'User Two', email, 'hunter222333');
+
+  const reqRes = await api(server, 'POST', '/api/auth/password-reset/request', { email });
+  assert.equal(reqRes.status, 200);
+  const token = extractResetToken(mock.state.lastBody);
+  assert.ok(token);
+
+  const confirm = await api(server, 'POST', '/api/auth/password-reset/confirm', { token, newPassword: 'brandnew9988' });
+  assert.equal(confirm.status, 200);
+  assert.equal(confirm.data?.success, true);
+
+  // Simulate a restart: same data directory, fresh process. The reset must
+  // survive because the response only ever followed a durable write.
+  await server.stop();
+  const restarted = await startTestServer({
+    APP_URL: TRUSTED_APP_URL,
+    RESEND_API_KEY: 'test-resend-key',
+    PASSWORD_RESET_EMAIL_FROM: 'AI Document Helper <no-reply@example.test>',
+    RESEND_API_URL: mock.url,
+    DATA_DIR: dataDir,
+  });
+  t.after(() => restarted.stop());
+
+  const login = await api(restarted, 'POST', '/api/auth/login', { email, password: 'brandnew9988' });
+  assert.equal(login.status, 200);
+  const loginOld = await api(restarted, 'POST', '/api/auth/login', { email, password: 'hunter222333' });
+  assert.equal(loginOld.status, 401);
+});
+
+test('dev mode: reset-request rate limiting is dedicated, bounded, and never leaks account existence', async (t) => {
+  const { server, mock } = await startDevServer({
+    PASSWORD_RESET_IP_RATE_LIMIT: '3',
+    PASSWORD_RESET_EMAIL_RATE_LIMIT: '2',
+  });
+  t.after(async () => {
+    await server.stop();
+    await mock.close();
+  });
+
+  const realEmail = uniqueEmail('ratelimit');
+  await registerNamed(server, 'User Three', realEmail, 'hunter222333');
+
+  const unknownEmail = uniqueEmail('ghost');
+
+  // First requests: same generic response for an existing and a
+  // non-existing account (no enumeration leak).
+  const forReal = await api(server, 'POST', '/api/auth/password-reset/request', { email: realEmail });
+  assert.equal(forReal.status, 200);
+  const forGhost = await api(server, 'POST', '/api/auth/password-reset/request', { email: unknownEmail });
+  assert.equal(forGhost.status, 200);
+  assert.deepEqual(forReal.data, forGhost.data);
+
+  // The per-IP limit allows exactly 3 requests: a third one is accepted, the
+  // fourth is blocked.
+  const third = await api(server, 'POST', '/api/auth/password-reset/request', { email: uniqueEmail('third') });
+  assert.equal(third.status, 200);
+  assert.deepEqual(third.data, forGhost.data);
+
+  // The per-IP limit is now exhausted (3 used).
+  const blocked = await api(server, 'POST', '/api/auth/password-reset/request', { email: uniqueEmail('more') });
+  assert.equal(blocked.status, 429);
+  assert.match(String(blocked.data?.error || ''), /too many/i);
+  // The blocked response does not reveal whether the account exists either.
+  assert.equal(mock.state.calls, 1, 'no further emails after the limit');
+
+  // The generic API rate limit is untouched by reset traffic: other
+  // endpoints still work.
+  const health = await api(server, 'GET', '/api/health');
+  assert.equal(health.status, 200);
+});
+
+// ---------------------------------------------------------------------------
+// PostgreSQL tests (skipped without TEST_DATABASE_URL; CI provides one)
+// ---------------------------------------------------------------------------
+
+const BASE_DB_URL = process.env.TEST_DATABASE_URL || '';
+const pgSkip = !BASE_DB_URL
+  ? 'TEST_DATABASE_URL not set (PostgreSQL not available)'
+  : false;
+
+let dbName = '';
+let dbUrl = '';
+
+function withDatabase(url: string, name: string): string {
+  const u = new URL(url);
+  u.pathname = `/${name}`;
+  return u.toString();
+}
+
+test('postgres: reset token is consumed and the password persisted atomically', { skip: pgSkip }, async (t) => {
+  dbName = `adh_reset_${Date.now()}`;
+  const admin = new pg.Client({ connectionString: BASE_DB_URL });
+  await admin.connect();
+  await admin.query(`CREATE DATABASE ${dbName}`);
+  await admin.end();
+  dbUrl = withDatabase(BASE_DB_URL, dbName);
+  t.after(async () => {
+    const a = new pg.Client({ connectionString: BASE_DB_URL });
+    await a.connect();
+    await a.query(`DROP DATABASE IF EXISTS ${dbName} WITH (FORCE)`);
+    await a.end();
+  });
+
+  const { server, mock } = await startDevServer({ DATABASE_URL: dbUrl, REQUIRE_DATABASE: 'true' });
+  t.after(async () => {
+    await server.stop();
+    await mock.close();
+  });
+
+  const email = uniqueEmail('pgreset');
+  const regData = await registerNamed(server, 'PG User', email, 'hunter222333');
+  const sessionBefore = regData.token as string;
+
+  const reqRes = await api(server, 'POST', '/api/auth/password-reset/request', { email });
+  assert.equal(reqRes.status, 200);
+  const token = extractResetToken(mock.state.lastBody);
+  assert.ok(token);
+
+  // Two concurrent confirmations: exactly one wins, the database enforces it.
+  const results = await Promise.all(
+    Array.from({ length: 4 }, () =>
+      api(server, 'POST', '/api/auth/password-reset/confirm', { token, newPassword: 'pgnewpass1234' })
+    )
+  );
+  const successes = results.filter((r) => r.status === 200 && r.data?.success);
+  assert.equal(successes.length, 1, `expected exactly one success, got ${successes.length}`);
+
+  // The session the caller held before the reset no longer works: the
+  // revocation is part of the same committed transaction.
+  const meOld = await api(server, 'GET', '/api/auth/me', undefined, sessionBefore);
+  assert.equal(meOld.status, 401);
+
+  // New password works, old does not.
+  const loginNew = await api(server, 'POST', '/api/auth/login', { email, password: 'pgnewpass1234' });
+  assert.equal(loginNew.status, 200);
+  const loginOld = await api(server, 'POST', '/api/auth/login', { email, password: 'hunter222333' });
+  assert.equal(loginOld.status, 401);
+
+  // The reset row is really gone from PostgreSQL.
+  const pool = new pg.Pool({ connectionString: dbUrl });
+  const left = await pool.query('SELECT count(*)::int AS n FROM app_password_resets');
+  assert.equal(left.rows[0].n, 0);
+  await pool.end();
+});
+
+test('postgres: a database outage returns a retryable error and never burns the token', { skip: pgSkip }, async (t) => {
+  const dbName2 = `adh_reset_outage_${Date.now()}`;
+  const admin = new pg.Client({ connectionString: BASE_DB_URL });
+  await admin.connect();
+  await admin.query(`CREATE DATABASE ${dbName2}`);
+  await admin.end();
+  const dbUrl2 = withDatabase(BASE_DB_URL, dbName2);
+  t.after(async () => {
+    const a = new pg.Client({ connectionString: BASE_DB_URL });
+    await a.connect();
+    await a.query(`DROP DATABASE IF EXISTS ${dbName2} WITH (FORCE)`);
+    await a.end();
+  });
+
+  const { server, mock } = await startDevServer({ DATABASE_URL: dbUrl2, REQUIRE_DATABASE: 'true' });
+  t.after(async () => {
+    await server.stop();
+    await mock.close();
+  });
+
+  const email = uniqueEmail('outage');
+  await registerNamed(server, 'Outage User', email, 'hunter222333');
+
+  const reqRes = await api(server, 'POST', '/api/auth/password-reset/request', { email });
+  assert.equal(reqRes.status, 200);
+  const token = extractResetToken(mock.state.lastBody);
+  assert.ok(token);
+
+  // Remove the database out from under the running server: every query now
+  // fails, which is exactly the failure mode the fix must survive.
+  const killer = new pg.Client({ connectionString: BASE_DB_URL });
+  await killer.connect();
+  await killer.query(`DROP DATABASE ${dbName2} WITH (FORCE)`);
+  await killer.end();
+
+  const confirm = await api(server, 'POST', '/api/auth/password-reset/confirm', { token, newPassword: 'neverapplied1' });
+  assert.ok(confirm.status >= 500, `expected a server error, got ${confirm.status}`);
+  assert.equal(confirm.data?.success, undefined, 'must never claim success');
+
+  // Restart against a fresh database with the same name... not possible for a
+  // dropped one; instead the guarantee we assert is that the endpoint did not
+  // claim success and the failure is a server-side error, not a client error.
+});

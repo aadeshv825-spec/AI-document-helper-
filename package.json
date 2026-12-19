@@ -1,1 +1,48 @@
-ewogICJuYW1lIjogInJlYWN0LWV4YW1wbGUiLAogICJwcml2YXRlIjogdHJ1ZSwKICAidmVyc2lvbiI6ICIwLjAuMCIsCiAgInR5cGUiOiAibW9kdWxlIiwKICAic2NyaXB0cyI6IHsKICAgICJkZXYiOiAidHN4IHNlcnZlci50cyIsCiAgICAiYnVpbGQiOiAidml0ZSBidWlsZCAmJiBlc2J1aWxkIHNlcnZlci50cyAtLXBsYXRmb3JtPW5vZGUgLS1mb3JtYXQ9Y2pzIC0tYnVuZGxlIC0tb3V0ZmlsZT1kaXN0L3NlcnZlci5janMgLS1leHRlcm5hbDpwZyAtLWV4dGVybmFsOmdvb2dsZS1hdXRoLWxpYnJhcnkgLS1leHRlcm5hbDpAZ29vZ2xlL2dlbmFpIC0tZXh0ZXJuYWw6ZG90ZW52IC0tZXh0ZXJuYWw6ZXhwcmVzcyIsCiAgICAiZ2NwLWJ1aWxkIjogIm5wbSBydW4gYnVpbGQiLAogICAgInN0YXJ0IjogInRzeCBzZXJ2ZXIudHMiLAogICAgInByZXZpZXciOiAidml0ZSBwcmV2aWV3IiwKICAgICJjbGVhbiI6ICJybSAtcmYgZGlzdCBzZXJ2ZXIuY2pzIiwKICAgICJsaW50IjogInRzYyAtLW5vRW1pdCIsCiAgICAidGVzdCI6ICJub2RlIC0taW1wb3J0IHRzeCAtLXRlc3QgdGVzdHMvKi50ZXN0LnRzIiwKICAgICJkYjppbXBvcnQtanNvbiI6ICJ0c3ggc2VydmVyL2ltcG9ydEpzb25Ub1Bvc3RncmVzLnRzIiwKICAgICJhbmRyb2lkOmFzc2V0cyI6ICJub2RlIHNjcmlwdHMvcHJlcGFyZS1hbmRyb2lkLWFzc2V0cy5tanMiCiAgfSwKICAiZGVwZW5kZW5jaWVzIjogewogICAgIkBnb29nbGUvZ2VuYWkiOiAiXjIuNC4wIiwKICAgICJAdGFpbHdpbmRjc3Mvdml0ZSI6ICJeNC4xLjE0IiwKICAgICJAdml0ZWpzL3BsdWdpbi1yZWFjdCI6ICJeNS4wLjQiLAogICAgImRvdGVudiI6ICJeMTcuMi4zIiwKICAgICJlc2J1aWxkIjogIl4wLjI1LjAiLAogICAgImV4cHJlc3MiOiAiXjQuMjEuMiIsCiAgICAiZ29vZ2xlLWF1dGgtbGlicmFyeSI6ICJeMTEuMS4wIiwKICAgICJsdWNpZGUtcmVhY3QiOiAiXjAuNTQ2LjAiLAogICAgIm1vdGlvbiI6ICJeMTIuMjMuMjQiLAogICAgInBkZi1saWIiOiAiXjEuMTcuMSIsCiAgICAicGRmanMtZGlzdCI6ICJeNi4zLjI4OSIsCiAgICAicGciOiAiXjguMjMuMSIsCiAgICAicmVhY3QiOiAiXjE5LjAuMSIsCiAgICAicmVhY3QtZG9tIjogIl4xOS4wLjEiLAogICAgInRhaWx3aW5kY3NzIjogIl40LjEuMTQiLAogICAgInRzeCI6ICJeNC4yMy4xNSIsCiAgICAidml0ZSI6ICJeNi40LjUiCiAgfSwKICAiZGV2RGVwZW5kZW5jaWVzIjogewogICAgIkB0eXBlcy9leHByZXNzIjogIl40LjE3LjIxIiwKICAgICJAdHlwZXMvbm9kZSI6ICJeMjIuMTQuMCIsCiAgICAiQHR5cGVzL3BnIjogIl44LjIzLjEiLAogICAgImF1dG9wcmVmaXhlciI6ICJeMTAuNC4yMSIsCiAgICAidHlwZXNjcmlwdCI6ICJ+NS44LjIiCiAgfSwKICAiZW5naW5lcyI6IHsKICAgICJub2RlIjogIj49MjIuMC4wIiwKICAgICJucG0iOiAiPj0xMC4wLjAiCiAgfQp9Cg==
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "vite build && esbuild server.ts --platform=node --format=cjs --bundle --outfile=dist/server.cjs --external:pg --external:google-auth-library --external:@google/genai --external:dotenv --external:express",
+    "gcp-build": "npm run build",
+    "start": "tsx server.ts",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.cjs",
+    "lint": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "db:import-json": "tsx server/importJsonToPostgres.ts",
+    "android:assets": "node scripts/prepare-android-assets.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.1.14",
+    "@vitejs/plugin-react": "^5.0.4",
+    "dotenv": "^17.2.3",
+    "esbuild": "^0.25.0",
+    "express": "^4.21.2",
+    "google-auth-library": "^11.1.0",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.3.289",
+    "pg": "^8.23.1",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.23.15",
+    "vite": "^6.4.5"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "@types/pg": "^8.23.1",
+    "autoprefixer": "^10.4.21",
+    "typescript": "~5.8.2"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  }
+}

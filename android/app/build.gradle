@@ -1,1 +1,112 @@
-cGx1Z2lucyB7CiAgICBpZCAnY29tLmFuZHJvaWQuYXBwbGljYXRpb24nCiAgICBpZCAnb3JnLmpldGJyYWlucy5rb3RsaW4uYW5kcm9pZCcKfQoKYW5kcm9pZCB7CiAgICBuYW1lc3BhY2UgJ2NvbS5haWRvY3VtZW50aGVscGVyLmFwcCcKICAgIGNvbXBpbGVTZGsgMzYKCiAgICBkZWZhdWx0Q29uZmlnIHsKICAgICAgICBhcHBsaWNhdGlvbklkICJjb20uYWlkb2N1bWVudGhlbHBlci5hcHAiCiAgICAgICAgbWluU2RrIDI0CiAgICAgICAgdGFyZ2V0U2RrIDM2CgogICAgICAgIGRlZiBpc1JlbGVhc2VUYXNrID0gZ3JhZGxlLnN0YXJ0UGFyYW1ldGVyLnRhc2tOYW1lcy5hbnkgeyBpdC50b0xvd2VyQ2FzZSgpLmNvbnRhaW5zKCJyZWxlYXNlIikgfQogICAgICAgIGlmIChpc1JlbGVhc2VUYXNrICYmICghU3lzdGVtLmdldGVudigiVkVSU0lPTl9DT0RFIikgfHwgIVN5c3RlbS5nZXRlbnYoIlZFUlNJT05fTkFNRSIpKSkgewogICAgICAgICAgICB0aHJvdyBuZXcgR3JhZGxlRXhjZXB0aW9uKCJFUlJPUjogVkVSU0lPTl9DT0RFIGFuZCBWRVJTSU9OX05BTUUgZW52aXJvbm1lbnQgdmFyaWFibGVzIGFyZSBtYW5kYXRvcnkgZm9yIHJlbGVhc2UgYnVpbGRzLiIpCiAgICAgICAgfQoKICAgICAgICBkZWYgdkNvZGUgPSBTeXN0ZW0uZ2V0ZW52KCJWRVJTSU9OX0NPREUiKSA/IEludGVnZXIucGFyc2VJbnQoU3lzdGVtLmdldGVudigiVkVSU0lPTl9DT0RFIikpIDogOAogICAgICAgIGRlZiB2TmFtZSA9IFN5c3RlbS5nZXRlbnYoIlZFUlNJT05fTkFNRSIpID86ICIxLjAuMSIKICAgICAgICB2ZXJzaW9uQ29kZSB2Q29kZQogICAgICAgIHZlcnNpb25OYW1lIHZOYW1lCgogICAgICAgIGRlZiBwcm9kVXJsID0gU3lzdGVtLmdldGVudigiUFJPRFVDVElPTl9BUElfQkFTRV9VUkwiKSA/OiBTeXN0ZW0uZ2V0ZW52KCJWSVRFX0FQSV9CQVNFX1VSTCIpID86ICIiCiAgICAgICAgcmVzVmFsdWUgInN0cmluZyIsICJwcm9kdWN0aW9uX3dlYl91cmwiLCBwcm9kVXJsCgogICAgICAgIC8vIEEgcmVsZWFzZSBidWlsZCBpcyB1c2VsZXNzIHdpdGhvdXQgYSByZWFjaGFibGUgcHJvZHVjdGlvbiBiYWNrZW5kOgogICAgICAgIC8vIHRoZSBXZWJWaWV3IGxvYWRzIGZyb20gYXBwIGFzc2V0cywgc28gQVBJIGNhbGxzIG5lZWQgYW4gYWJzb2x1dGUKICAgICAgICAvLyBodHRwczovLyBiYXNlIFVSTC4gRmFpbCB0aGUgYnVpbGQgaW5zdGVhZCBvZiBzaGlwcGluZyBhIHNpbGVudAogICAgICAgIC8vIG5vLWJhY2tlbmQgYXBwLgogICAgICAgIGlmIChpc1JlbGVhc2VUYXNrICYmICFwcm9kVXJsLnN0YXJ0c1dpdGgoJ2h0dHBzOi8vJykpIHsKICAgICAgICAgICAgdGhyb3cgbmV3IEdyYWRsZUV4Y2VwdGlvbigKICAgICAgICAgICAgICAgICJFUlJPUjogUFJPRFVDVElPTl9BUElfQkFTRV9VUkwgbXVzdCBiZSBzZXQgdG8gYW4gaHR0cHM6Ly8gVVJMIGZvciByZWxlYXNlIGJ1aWxkcyAiICsKICAgICAgICAgICAgICAgICIoZ290ICciICsgKHByb2RVcmwuaXNFbXB0eSgpID8gJzxlbXB0eT4nIDogcHJvZFVybCkgKyAiJykuIgogICAgICAgICAgICApCiAgICAgICAgfQoKICAgICAgICB0ZXN0SW5zdHJ1bWVudGF0aW9uUnVubmVyICJhbmRyb2lkeC50ZXN0LnJ1bm5lci5BbmRyb2lkSlVuaXRSdW5uZXIiCiAgICAgICAgdmVjdG9yRHJhd2FibGVzIHsKICAgICAgICAgICAgdXNlU3VwcG9ydExpYnJhcnkgdHJ1ZQogICAgICAgIH0KICAgIH0KCiAgICBzaWduaW5nQ29uZmlncyB7CiAgICAgICAgcmVsZWFzZSB7CiAgICAgICAgICAgIGRlZiB1cGxvYWRLZXlzdG9yZSA9IGZpbGUoInVwbG9hZC1rZXlzdG9yZS5qa3MiKQogICAgICAgICAgICBpZiAodXBsb2FkS2V5c3RvcmUuZXhpc3RzKCkpIHsKICAgICAgICAgICAgICAgIGRlZiBwYXNzd29yZCA9IFN5c3RlbS5nZXRlbnYoIk5FV19VUExPQURfS0VZX1BBU1NXT1JEIikgPzogIiIKICAgICAgICAgICAgICAgIGlmIChwYXNzd29yZC5pc0VtcHR5KCkgJiYgZ3JhZGxlLnN0YXJ0UGFyYW1ldGVyLnRhc2tOYW1lcy5hbnkgeyBpdC5jb250YWlucygiUmVsZWFzZSIpIH0pIHsKICAgICAgICAgICAgICAgICAgICB0aHJvdyBuZXcgR3JhZGxlRXhjZXB0aW9uKCJFUlJPUjogTkVXX1VQTE9BRF9LRVlfUEFTU1dPUkQgaXMgcmVxdWlyZWQgdG8gc2lnbiByZWxlYXNlIEFBQi4iKQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgc3RvcmVGaWxlIHVwbG9hZEtleXN0b3JlCiAgICAgICAgICAgICAgICBzdG9yZVBhc3N3b3JkIHBhc3N3b3JkCiAgICAgICAgICAgICAgICBrZXlBbGlhcyAidXBsb2FkIgogICAgICAgICAgICAgICAga2V5UGFzc3dvcmQgcGFzc3dvcmQKICAgICAgICAgICAgfSBlbHNlIGlmIChncmFkbGUuc3RhcnRQYXJhbWV0ZXIudGFza05hbWVzLmFueSB7IGl0LmNvbnRhaW5zKCJSZWxlYXNlIikgfSkgewogICAgICAgICAgICAgICAgdGhyb3cgbmV3IEdyYWRsZUV4Y2VwdGlvbigiRVJST1I6IFByb2R1Y3Rpb24gcmVsZWFzZSBzaWduaW5nIHJlcXVpcmVzIHVwbG9hZC1rZXlzdG9yZS5qa3MuIFRoZSBvbGQgY29tcHJvbWlzZWQgcmVsZWFzZS5rZXlzdG9yZSBpcyBmb3JiaWRkZW4uIikKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KCiAgICBidWlsZFR5cGVzIHsKICAgICAgICByZWxlYXNlIHsKICAgICAgICAgICAgc2lnbmluZ0NvbmZpZyBzaWduaW5nQ29uZmlncy5yZWxlYXNlCiAgICAgICAgICAgIG1pbmlmeUVuYWJsZWQgZmFsc2UKICAgICAgICAgICAgc2hyaW5rUmVzb3VyY2VzIGZhbHNlCiAgICAgICAgICAgIHByb2d1YXJkRmlsZXMgZ2V0RGVmYXVsdFByb2d1YXJkRmlsZSgncHJvZ3VhcmQtYW5kcm9pZC1vcHRpbWl6ZS50eHQnKSwgJ3Byb2d1YXJkLXJ1bGVzLnBybycKICAgICAgICB9CiAgICAgICAgZGVidWcgewogICAgICAgICAgICBhcHBsaWNhdGlvbklkU3VmZml4ICIuZGVidWciCiAgICAgICAgICAgIGRlYnVnZ2FibGUgdHJ1ZQogICAgICAgIH0KICAgIH0KCiAgICBjb21waWxlT3B0aW9ucyB7CiAgICAgICAgc291cmNlQ29tcGF0aWJpbGl0eSBKYXZhVmVyc2lvbi5WRVJTSU9OXzE3CiAgICAgICAgdGFyZ2V0Q29tcGF0aWJpbGl0eSBKYXZhVmVyc2lvbi5WRVJTSU9OXzE3CiAgICB9CgogICAga290bGluT3B0aW9ucyB7CiAgICAgICAganZtVGFyZ2V0ID0gJzE3JwogICAgICAgIGZyZWVDb21waWxlckFyZ3MgKz0gWyItWHNraXAtbWV0YWRhdGEtdmVyc2lvbi1jaGVjayJdCiAgICB9CgogICAgYnVpbGRGZWF0dXJlcyB7CiAgICAgICAgdmlld0JpbmRpbmcgdHJ1ZQogICAgICAgIGJ1aWxkQ29uZmlnIHRydWUKICAgIH0KfQoKZGVwZW5kZW5jaWVzIHsKICAgIGltcGxlbWVudGF0aW9uICdhbmRyb2lkeC5jb3JlOmNvcmUta3R4OjEuMTMuMScKICAgIGltcGxlbWVudGF0aW9uICdhbmRyb2lkeC5hcHBjb21wYXQ6YXBwY29tcGF0OjEuNy4wJwogICAgaW1wbGVtZW50YXRpb24gJ2NvbS5nb29nbGUuYW5kcm9pZC5tYXRlcmlhbDptYXRlcmlhbDoxLjEyLjAnCiAgICBpbXBsZW1lbnRhdGlvbiAnYW5kcm9pZHguYWN0aXZpdHk6YWN0aXZpdHkta3R4OjEuOS4xJwogICAgaW1wbGVtZW50YXRpb24gJ2FuZHJvaWR4LndlYmtpdDp3ZWJraXQ6MS4xMS4wJwogICAgaW1wbGVtZW50YXRpb24gJ2FuZHJvaWR4LnN3aXBlcmVmcmVzaGxheW91dDpzd2lwZXJlZnJlc2hsYXlvdXQ6MS4xLjAnCiAgICAKICAgIC8vIE9mZmljaWFsIEdvb2dsZSBQbGF5IEJpbGxpbmcgQ2xpZW50IDgueAogICAgaW1wbGVtZW50YXRpb24gJ2NvbS5hbmRyb2lkLmJpbGxpbmdjbGllbnQ6YmlsbGluZy1rdHg6OC4wLjAnCiAgICAKICAgIC8vIEFuZHJvaWQgQ3JlZGVudGlhbCBNYW5hZ2VyICYgR29vZ2xlIFBsYXkgSWRlbnRpdHkgKEdvb2dsZSBTaWduLUluIEFjY291bnQgUGlja2VyKQogICAgaW1wbGVtZW50YXRpb24gJ2FuZHJvaWR4LmNyZWRlbnRpYWxzOmNyZWRlbnRpYWxzOjEuMy4wJwogICAgaW1wbGVtZW50YXRpb24gJ2FuZHJvaWR4LmNyZWRlbnRpYWxzOmNyZWRlbnRpYWxzLXBsYXktc2VydmljZXMtYXV0aDoxLjMuMCcKICAgIGltcGxlbWVudGF0aW9uICdjb20uZ29vZ2xlLmFuZHJvaWQubGlicmFyaWVzLmlkZW50aXR5Lmdvb2dsZWlkOmdvb2dsZWlkOjEuMS4xJwogICAgaW1wbGVtZW50YXRpb24gJ2NvbS5nb29nbGUuYW5kcm9pZC5nbXM6cGxheS1zZXJ2aWNlcy1hdXRoOjIxLjIuMCcKICAgIAogICAgLy8gQ29yb3V0aW5lcwogICAgaW1wbGVtZW50YXRpb24gJ29yZy5qZXRicmFpbnMua290bGlueDprb3RsaW54LWNvcm91dGluZXMtYW5kcm9pZDoxLjguMScKICAgIGltcGxlbWVudGF0aW9uICdvcmcuamV0YnJhaW5zLmtvdGxpbng6a290bGlueC1jb3JvdXRpbmVzLWNvcmU6MS44LjEnCn0K
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.aidocumenthelper.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.aidocumenthelper.app"
+        minSdk 24
+        targetSdk 36
+
+        def isReleaseTask = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+        if (isReleaseTask && (!System.getenv("VERSION_CODE") || !System.getenv("VERSION_NAME"))) {
+            throw new GradleException("ERROR: VERSION_CODE and VERSION_NAME environment variables are mandatory for release builds.")
+        }
+
+        def vCode = System.getenv("VERSION_CODE") ? Integer.parseInt(System.getenv("VERSION_CODE")) : 8
+        def vName = System.getenv("VERSION_NAME") ?: "1.0.1"
+        versionCode vCode
+        versionName vName
+
+        def prodUrl = System.getenv("PRODUCTION_API_BASE_URL") ?: System.getenv("VITE_API_BASE_URL") ?: ""
+        resValue "string", "production_web_url", prodUrl
+
+        // A release build is useless without a reachable production backend:
+        // the WebView loads from app assets, so API calls need an absolute
+        // https:// base URL. Fail the build instead of shipping a silent
+        // no-backend app.
+        if (isReleaseTask && !prodUrl.startsWith('https://')) {
+            throw new GradleException(
+                "ERROR: PRODUCTION_API_BASE_URL must be set to an https:// URL for release builds " +
+                "(got '" + (prodUrl.isEmpty() ? '<empty>' : prodUrl) + "')."
+            )
+        }
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        vectorDrawables {
+            useSupportLibrary true
+        }
+    }
+
+    signingConfigs {
+        release {
+            def uploadKeystore = file("upload-keystore.jks")
+            if (uploadKeystore.exists()) {
+                def password = System.getenv("NEW_UPLOAD_KEY_PASSWORD") ?: ""
+                if (password.isEmpty() && gradle.startParameter.taskNames.any { it.contains("Release") }) {
+                    throw new GradleException("ERROR: NEW_UPLOAD_KEY_PASSWORD is required to sign release AAB.")
+                }
+                storeFile uploadKeystore
+                storePassword password
+                keyAlias "upload"
+                keyPassword password
+            } else if (gradle.startParameter.taskNames.any { it.contains("Release") }) {
+                throw new GradleException("ERROR: Production release signing requires upload-keystore.jks. The old compromised release.keystore is forbidden.")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            debuggable true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+        freeCompilerArgs += ["-Xskip-metadata-version-check"]
+    }
+
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.activity:activity-ktx:1.9.1'
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    
+    // Official Google Play Billing Client 8.x
+    implementation 'com.android.billingclient:billing-ktx:8.0.0'
+    
+    // Android Credential Manager & Google Play Identity (Google Sign-In Account Picker)
+    implementation 'androidx.credentials:credentials:1.3.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+    implementation 'com.google.android.gms:play-services-auth:21.2.0'
+    
+    // Coroutines
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1'
+}

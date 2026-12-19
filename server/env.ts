@@ -1,1 +1,16 @@
-aW1wb3J0IGRvdGVudiBmcm9tICdkb3RlbnYnOwoKLy8gRW52aXJvbm1lbnQgYm9vdHN0cmFwLgovLwovLyBUaGlzIG1vZHVsZSBpcyBpbXBvcnRlZCBhcyB0aGUgRklSU1QgaW1wb3J0IG9mIHNlcnZlci50cyBhbmQgc2VydmVyL3N0b3JlLnRzCi8vIHNvIHRoYXQgYGRvdGVudi5jb25maWcoKWAgcnVucyBiZWZvcmUgYW55IG1vZHVsZSBib2R5IHJlYWRzIHByb2Nlc3MuZW52LgovLyBTdGF0aWMgaW1wb3J0cyBldmFsdWF0ZSBiZWZvcmUgdGhlIGltcG9ydGluZyBtb2R1bGUncyBib2R5IGluIEVTIG1vZHVsZXMsCi8vIGFuZCBhIG1vZHVsZSdzIG93biBpbXBvcnRzIGV2YWx1YXRlIGJlZm9yZSBpdHMgb3duIHNpZGUgZWZmZWN0cywgc28gcGxhY2luZwovLyB0aGUgc2lkZS1lZmZlY3QgaW1wb3J0IGF0IHRoZSB0b3Agb2YgYm90aCBlbnRyeSBjaGFpbnMgZ3VhcmFudGVlcyB0aGF0IGEKLy8gbG9jYWwgLmVudiBmaWxlIGlzIGxvYWRlZCBiZWZvcmUgZGF0YWJhc2UgaW5pdGlhbGl6YXRpb24gKHN0b3JlLnRzIHN0YXJ0cwovLyBQb3N0Z3JlU1FMIGh5ZHJhdGlvbiBhdCBtb2R1bGUgZXZhbHVhdGlvbikuCi8vCi8vIEluIHByb2R1Y3Rpb24gKFJlbmRlciAvIENsb3VkIFJ1bikgdmFyaWFibGVzIGFyZSBpbmplY3RlZCBpbnRvIHRoZSBwcm9jZXNzCi8vIGVudmlyb25tZW50IGRpcmVjdGx5IGFuZCBkb3RlbnYgaXMgYSBuby1vcCwgc28gdGhpcyBuZXZlciBvdmVycmlkZXMgcmVhbAovLyBjb25maWd1cmF0aW9uLiBkb3RlbnYgb25seSBmaWxscyB2YXJpYWJsZXMgdGhhdCBhcmUgTk9UIGFscmVhZHkgc2V0Lgpkb3RlbnYuY29uZmlnKCk7Cg==
+import dotenv from 'dotenv';
+
+// Environment bootstrap.
+//
+// This module is imported as the FIRST import of server.ts and server/store.ts
+// so that `dotenv.config()` runs before any module body reads process.env.
+// Static imports evaluate before the importing module's body in ES modules,
+// and a module's own imports evaluate before its own side effects, so placing
+// the side-effect import at the top of both entry chains guarantees that a
+// local .env file is loaded before database initialization (store.ts starts
+// PostgreSQL hydration at module evaluation).
+//
+// In production (Render / Cloud Run) variables are injected into the process
+// environment directly and dotenv is a no-op, so this never overrides real
+// configuration. dotenv only fills variables that are NOT already set.
+dotenv.config();

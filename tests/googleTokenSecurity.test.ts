@@ -1,1 +1,260 @@
-aW1wb3J0IHsgdGVzdCB9IGZyb20gJ25vZGU6dGVzdCc7CmltcG9ydCBhc3NlcnQgZnJvbSAnbm9kZTphc3NlcnQvc3RyaWN0JzsKaW1wb3J0IGh0dHAgZnJvbSAnbm9kZTpodHRwJzsKaW1wb3J0IHsgc3RhcnRUZXN0U2VydmVyLCBhcGksIHVuaXF1ZUVtYWlsLCBmcmVlUG9ydCwgdHlwZSBUZXN0U2VydmVyIH0gZnJvbSAnLi9oZWxwZXJzLnRzJzsKCmNvbnN0IFdFQl9DTElFTlRfSUQgPSAndGVzdC13ZWItY2xpZW50LWlkLmFwcHMuZ29vZ2xldXNlcmNvbnRlbnQuY29tJzsKCmludGVyZmFjZSBNb2NrSWRlbnRpdHkgewogIHN1Yjogc3RyaW5nOwogIGVtYWlsOiBzdHJpbmc7CiAgZW1haWxfdmVyaWZpZWQ6IGJvb2xlYW4gfCBzdHJpbmc7CiAgbmFtZT86IHN0cmluZzsKICBwaWN0dXJlPzogc3RyaW5nOwp9CgovLyBBIGxvY2FsIHN0YW5kLWluIGZvciBHb29nbGUncyB0b2tlbmluZm8gKyBVc2VySW5mbyBlbmRwb2ludHMuIFRoZSBpZGVudGl0eQovLyBHb29nbGUgImJpbmRzIiB0byBhIHRva2VuIGlzIGtleWVkIGJ5IHRoZSB0b2tlbiBzdHJpbmcgaXRzZWxmLCBleGFjdGx5IGxpa2UKLy8gdGhlIHJlYWwgc2VydmljZTogd2hhdGV2ZXIgaWRlbnRpdHkgdGhlIHRva2VuIGJlbG9uZ3MgdG8gaXMgd2hhdCBib3RoCi8vIGVuZHBvaW50cyByZXR1cm4sIHJlZ2FyZGxlc3Mgb2Ygd2hhdCBlbHNlIHRoZSBjYWxsZXIgc2VuZHMuCmFzeW5jIGZ1bmN0aW9uIHN0YXJ0TW9ja0dvb2dsZSgpIHsKICBjb25zdCBwb3J0ID0gYXdhaXQgZnJlZVBvcnQoKTsKCiAgLy8gS25vd24gaWRlbnRpdGllcy4KICBjb25zdCBhbGljZTogTW9ja0lkZW50aXR5ID0gewogICAgc3ViOiAnc3ViLWFsaWNlLTEyMycsCiAgICBlbWFpbDogJ2FsaWNlLXZpY3RpbUBleGFtcGxlLnRlc3QnLAogICAgZW1haWxfdmVyaWZpZWQ6IHRydWUsCiAgICBuYW1lOiAnQWxpY2UgVmljdGltJywKICAgIHBpY3R1cmU6ICdodHRwczovL2V4YW1wbGUudGVzdC9hbGljZS5wbmcnLAogIH07CiAgY29uc3QgYXR0YWNrZXI6IE1vY2tJZGVudGl0eSA9IHsKICAgIHN1YjogJ3N1Yi1hdHRhY2tlci00NTYnLAogICAgZW1haWw6ICdhdHRhY2tlckBleGFtcGxlLnRlc3QnLAogICAgZW1haWxfdmVyaWZpZWQ6IHRydWUsCiAgICBuYW1lOiAnQXR0YWNrZXInLAogICAgcGljdHVyZTogJ2h0dHBzOi8vZXhhbXBsZS50ZXN0L2F0dGFja2VyLnBuZycsCiAgfTsKCiAgY29uc3Qgc2VydmVyID0gaHR0cC5jcmVhdGVTZXJ2ZXIoKHJlcSwgcmVzKSA9PiB7CiAgICBsZXQgYm9keSA9ICcnOwogICAgcmVxLm9uKCdkYXRhJywgKGNodW5rKSA9PiAoYm9keSArPSBjaHVuaykpOwogICAgcmVxLm9uKCdlbmQnLCAoKSA9PiB7CiAgICAgIGNvbnN0IHVybCA9IG5ldyBVUkwocmVxLnVybCB8fCAnLycsIGBodHRwOi8vMTI3LjAuMC4xOiR7cG9ydH1gKTsKCiAgICAgIGlmICh1cmwucGF0aG5hbWUgPT09ICcvdG9rZW5pbmZvJykgewogICAgICAgIGNvbnN0IHRva2VuID0gdXJsLnNlYXJjaFBhcmFtcy5nZXQoJ2FjY2Vzc190b2tlbicpIHx8ICcnOwogICAgICAgIC8vIFNjZW5hcmlvcyBlbmNvZGVkIGluIHRoZSB0b2tlbiBuYW1lLgogICAgICAgIGlmICh0b2tlbiA9PT0gJ2V4cGlyZWQnKSB7CiAgICAgICAgICByZXMuc3RhdHVzQ29kZSA9IDQwMDsKICAgICAgICAgIHJlcy5lbmQoSlNPTi5zdHJpbmdpZnkoeyBlcnJvcjogJ2ludmFsaWRfdG9rZW4nIH0pKTsKICAgICAgICAgIHJldHVybjsKICAgICAgICB9CiAgICAgICAgaWYgKHRva2VuID09PSAnd3JvbmdfYXVkJykgewogICAgICAgICAgcmVzLnN0YXR1c0NvZGUgPSAyMDA7CiAgICAgICAgICByZXMuZW5kKEpTT04uc3RyaW5naWZ5KHsKICAgICAgICAgICAgYXVkOiAnc29tZS1vdGhlci1jbGllbnQtaWQuYXBwcy5nb29nbGV1c2VyY29udGVudC5jb20nLAogICAgICAgICAgICBleHA6IE1hdGguZmxvb3IoRGF0ZS5ub3coKSAvIDEwMDApICsgMzAwLAogICAgICAgICAgICBleHBpcmVzX2luOiAzMDAsCiAgICAgICAgICB9KSk7CiAgICAgICAgICByZXR1cm47CiAgICAgICAgfQogICAgICAgIGlmICh0b2tlbiA9PT0gJ3Bhc3RfZXhwJykgewogICAgICAgICAgcmVzLnN0YXR1c0NvZGUgPSAyMDA7CiAgICAgICAgICByZXMuZW5kKEpTT04uc3RyaW5naWZ5KHsKICAgICAgICAgICAgYXVkOiBXRUJfQ0xJRU5UX0lELAogICAgICAgICAgICBleHA6IE1hdGguZmxvb3IoRGF0ZS5ub3coKSAvIDEwMDApIC0gMTAsCiAgICAgICAgICAgIGV4cGlyZXNfaW46IC0xMCwKICAgICAgICAgIH0pKTsKICAgICAgICAgIHJldHVybjsKICAgICAgICB9CiAgICAgICAgY29uc3QgaWRlbnRpdHk6IE1vY2tJZGVudGl0eSB8IG51bGwgPQogICAgICAgICAgdG9rZW4gPT09ICdhdHRhY2tlcl92YWxpZF90b2tlbicgPyBhdHRhY2tlcgogICAgICAgICAgOiB0b2tlbiA9PT0gJ2FsaWNlX3ZhbGlkX3Rva2VuJyA/IGFsaWNlCiAgICAgICAgICAvLyB0b2tlbmluZm8gYWNjZXB0cyB0aGUgdG9rZW4gKGl0IGlzIGEgcmVhbCBHb29nbGUgdG9rZW4pOyB0aGUKICAgICAgICAgIC8vIHVudmVyaWZpZWQgZW1haWwgb25seSBzdXJmYWNlcyBhdCB0aGUgVXNlckluZm8gc3RlcC4KICAgICAgICAgIDogdG9rZW4gPT09ICd1bnZlcmlmaWVkX2VtYWlsX3Rva2VuJwogICAgICAgICAgPyB7IHN1YjogJ3N1Yi11bnZlcmlmaWVkLTc4OScsIGVtYWlsOiAnbm9wZUBleGFtcGxlLnRlc3QnLCBlbWFpbF92ZXJpZmllZDogZmFsc2UgfQogICAgICAgICAgOiBudWxsOwogICAgICAgIGlmICghaWRlbnRpdHkpIHsKICAgICAgICAgIHJlcy5zdGF0dXNDb2RlID0gNDAwOwogICAgICAgICAgcmVzLmVuZChKU09OLnN0cmluZ2lmeSh7IGVycm9yOiAnaW52YWxpZF90b2tlbicgfSkpOwogICAgICAgICAgcmV0dXJuOwogICAgICAgIH0KICAgICAgICByZXMuc3RhdHVzQ29kZSA9IDIwMDsKICAgICAgICByZXMuZW5kKEpTT04uc3RyaW5naWZ5KHsKICAgICAgICAgIGF1ZDogV0VCX0NMSUVOVF9JRCwKICAgICAgICAgIGF6cDogV0VCX0NMSUVOVF9JRCwKICAgICAgICAgIGV4cDogTWF0aC5mbG9vcihEYXRlLm5vdygpIC8gMTAwMCkgKyAzMDAsCiAgICAgICAgICBleHBpcmVzX2luOiAzMDAsCiAgICAgICAgICBzdWI6IGlkZW50aXR5LnN1YiwKICAgICAgICB9KSk7CiAgICAgICAgcmV0dXJuOwogICAgICB9CgogICAgICBpZiAodXJsLnBhdGhuYW1lID09PSAnL3VzZXJpbmZvJykgewogICAgICAgIC8vIFRoZSByZWFsIGVuZHBvaW50IHJlcXVpcmVzIHRoZSBCZWFyZXIgdG9rZW47IGdyYWIgaXQuCiAgICAgICAgY29uc3QgYXV0aCA9IHJlcS5oZWFkZXJzLmF1dGhvcml6YXRpb24gfHwgJyc7CiAgICAgICAgY29uc3QgdG9rZW4gPSBhdXRoLnJlcGxhY2UoL15CZWFyZXJccysvaSwgJycpOwogICAgICAgIGNvbnN0IGlkZW50aXR5OiBNb2NrSWRlbnRpdHkgfCBudWxsID0KICAgICAgICAgIHRva2VuID09PSAnYXR0YWNrZXJfdmFsaWRfdG9rZW4nID8gYXR0YWNrZXIKICAgICAgICAgIDogdG9rZW4gPT09ICdhbGljZV92YWxpZF90b2tlbicgPyBhbGljZQogICAgICAgICAgOiB0b2tlbiA9PT0gJ3VudmVyaWZpZWRfZW1haWxfdG9rZW4nCiAgICAgICAgICA/IHsgc3ViOiAnc3ViLXVudmVyaWZpZWQtNzg5JywgZW1haWw6ICdub3BlQGV4YW1wbGUudGVzdCcsIGVtYWlsX3ZlcmlmaWVkOiBmYWxzZSB9CiAgICAgICAgICA6IG51bGw7CiAgICAgICAgaWYgKCFpZGVudGl0eSkgewogICAgICAgICAgcmVzLnN0YXR1c0NvZGUgPSA0MDE7CiAgICAgICAgICByZXMuZW5kKEpTT04uc3RyaW5naWZ5KHsgZXJyb3I6ICdpbnZhbGlkX3Rva2VuJyB9KSk7CiAgICAgICAgICByZXR1cm47CiAgICAgICAgfQogICAgICAgIHJlcy5zdGF0dXNDb2RlID0gMjAwOwogICAgICAgIHJlcy5lbmQoSlNPTi5zdHJpbmdpZnkoaWRlbnRpdHkpKTsKICAgICAgICByZXR1cm47CiAgICAgIH0KCiAgICAgIHJlcy5zdGF0dXNDb2RlID0gNDA0OwogICAgICByZXMuZW5kKCd7fScpOwogICAgfSk7CiAgfSk7CiAgYXdhaXQgbmV3IFByb21pc2U8dm9pZD4oKHJlc29sdmUpID0+IHNlcnZlci5saXN0ZW4ocG9ydCwgJzEyNy4wLjAuMScsICgpID0+IHJlc29sdmUoKSkpOwogIHJldHVybiB7CiAgICB0b2tlbmluZm9Vcmw6IGBodHRwOi8vMTI3LjAuMC4xOiR7cG9ydH0vdG9rZW5pbmZvYCwKICAgIHVzZXJpbmZvVXJsOiBgaHR0cDovLzEyNy4wLjAuMToke3BvcnR9L3VzZXJpbmZvYCwKICAgIGNsb3NlOiAoKSA9PgogICAgICBuZXcgUHJvbWlzZTx2b2lkPigocmVzb2x2ZSkgPT4gewogICAgICAgIHNlcnZlci5jbG9zZUFsbENvbm5lY3Rpb25zPy4oKTsKICAgICAgICBzZXJ2ZXIuY2xvc2UoKCkgPT4gcmVzb2x2ZSgpKTsKICAgICAgfSksCiAgfTsKfQoKYXN5bmMgZnVuY3Rpb24gcmVnaXN0ZXJOYW1lZCgKICBzZXJ2ZXI6IFRlc3RTZXJ2ZXIsCiAgbmFtZTogc3RyaW5nLAogIGVtYWlsOiBzdHJpbmcsCiAgcGFzc3dvcmQ6IHN0cmluZwopOiBQcm9taXNlPGFueT4gewogIC8vIEVhY2ggc2ltdWxhdGVkIHVzZXIgY29tZXMgZnJvbSBpdHMgb3duIGNsaWVudCBJUCwgbGlrZSB0aGUgcHJvZHVjdGlvbgogIC8vIHByb3h5IHdvdWxkIHNldCwgc28gcGVyLUlQIHJlZ2lzdHJhdGlvbiBsaW1pdHMgYXBwbHkgcGVyIHVzZXIuCiAgY29uc3QgaXAgPSBgMTAuJHtNYXRoLmZsb29yKE1hdGgucmFuZG9tKCkgKiAyNTApfS4ke01hdGguZmxvb3IoTWF0aC5yYW5kb20oKSAqIDI1MCl9LiR7TWF0aC5mbG9vcihNYXRoLnJhbmRvbSgpICogMjUwKX1gOwogIGNvbnN0IHJlcyA9IGF3YWl0IGFwaShzZXJ2ZXIsICdQT1NUJywgJy9hcGkvYXV0aC9yZWdpc3RlcicsIHsgbmFtZSwgZW1haWwsIHBhc3N3b3JkIH0sIHVuZGVmaW5lZCwgeyAnWC1Gb3J3YXJkZWQtRm9yJzogaXAgfSk7CiAgYXNzZXJ0LmVxdWFsKHJlcy5zdGF0dXMsIDIwMCwgYHJlZ2lzdGVyIGZhaWxlZDogJHtyZXMuc3RhdHVzfSAke0pTT04uc3RyaW5naWZ5KHJlcy5kYXRhKX1gKTsKICByZXR1cm4gcmVzLmRhdGE7Cn0KCmxldCBtb2NrOiBBd2FpdGVkPFJldHVyblR5cGU8dHlwZW9mIHN0YXJ0TW9ja0dvb2dsZT4+OwpsZXQgc2VydmVyOiBUZXN0U2VydmVyOwoKdGVzdCgnZ29vZ2xlIHdlYiBzaWduLWluOiBpZGVudGl0eSBpcyBidWlsdCBvbmx5IGZyb20gdmVyaWZpZWQgR29vZ2xlIGRhdGEnLCBhc3luYyAodCkgPT4gewogIG1vY2sgPSBhd2FpdCBzdGFydE1vY2tHb29nbGUoKTsKICBzZXJ2ZXIgPSBhd2FpdCBzdGFydFRlc3RTZXJ2ZXIoewogICAgR09PR0xFX0NMSUVOVF9JRDogV0VCX0NMSUVOVF9JRCwKICAgIEdPT0dMRV9UT0tFTklORk9fVVJMOiBtb2NrLnRva2VuaW5mb1VybCwKICAgIEdPT0dMRV9VU0VSSU5GT19VUkw6IG1vY2sudXNlcmluZm9VcmwsCiAgfSk7CiAgdC5hZnRlcihhc3luYyAoKSA9PiB7CiAgICBhd2FpdCBzZXJ2ZXIuc3RvcCgpOwogICAgYXdhaXQgbW9jay5jbG9zZSgpOwogIH0pOwoKICBhd2FpdCB0ZXN0KCdhdHRhY2tlciB3aXRoIHRoZWlyIG93biB2YWxpZCB0b2tlbiBjYW5ub3Qgc2lnbiBpbiBhcyBhbm90aGVyIHVzZXIgYnkgZWRpdGluZyB0aGUgYm9keScsIGFzeW5jICgpID0+IHsKICAgIC8vIFJlZ2lzdGVyIHRoZSB2aWN0aW0gYWNjb3VudCBzbyBhIGJvZHktZm9yZ2VkIGVtYWlsIFdPVUxEIGhhdmUgbWF0Y2hlZCBpdC4KICAgIGNvbnN0IHZpY3RpbUVtYWlsID0gdW5pcXVlRW1haWwoJ3ZpY3RpbScpOwogICAgYXdhaXQgcmVnaXN0ZXJOYW1lZChzZXJ2ZXIsICdBbGljZSBWaWN0aW0nLCB2aWN0aW1FbWFpbCwgJ2h1bnRlcjIyMjMzMycpOwoKICAgIGNvbnN0IHJlcyA9IGF3YWl0IGFwaShzZXJ2ZXIsICdQT1NUJywgJy9hcGkvYXV0aC9nb29nbGUvdG9rZW4nLCB7CiAgICAgIC8vIEF0dGFja2VyJ3MgcmVhbCB0b2tlbi4uLgogICAgICBhY2Nlc3NUb2tlbjogJ2F0dGFja2VyX3ZhbGlkX3Rva2VuJywKICAgICAgLy8gLi4uYnV0IGF0dGFja2VyIGNsYWltcyB0byBiZSB0aGUgdmljdGltIHRocm91Z2ggdGhlIHJlcXVlc3QgYm9keS4KICAgICAgZW1haWw6IHZpY3RpbUVtYWlsLAogICAgICBzdWI6ICdzdWItYWxpY2UtMTIzJywKICAgICAgbmFtZTogJ0FsaWNlIFZpY3RpbScsCiAgICAgIHBpY3R1cmU6ICdodHRwczovL2V4YW1wbGUudGVzdC9hbGljZS5wbmcnLAogICAgfSk7CgogICAgYXNzZXJ0LmVxdWFsKHJlcy5zdGF0dXMsIDIwMCk7CiAgICBhc3NlcnQuZXF1YWwocmVzLmRhdGE/LnN1Y2Nlc3MsIHRydWUpOwogICAgLy8gVGhlIGlkZW50aXR5IE1VU1QgYmUgdGhlIGF0dGFja2VyJ3MgdmVyaWZpZWQgR29vZ2xlIGlkZW50aXR5LCBuZXZlciB0aGUKICAgIC8vIHZpY3RpbSdzIGVtYWlsL3N1YmplY3QgdGhhdCB0aGUgcmVxdWVzdCBib2R5IGNsYWltZWQuCiAgICBhc3NlcnQuZXF1YWwocmVzLmRhdGEudXNlci5lbWFpbCwgJ2F0dGFja2VyQGV4YW1wbGUudGVzdCcpOwogICAgYXNzZXJ0Lm5vdEVxdWFsKHJlcy5kYXRhLnVzZXIuZW1haWwsIHZpY3RpbUVtYWlsKTsKICAgIGFzc2VydC5lcXVhbChyZXMuZGF0YS51c2VyLm5hbWUsICdBdHRhY2tlcicpOwogICAgYXNzZXJ0LmVxdWFsKHJlcy5kYXRhLnVzZXIuYXZhdGFyVXJsLCAnaHR0cHM6Ly9leGFtcGxlLnRlc3QvYXR0YWNrZXIucG5nJyk7CgogICAgLy8gVGhlIHNlc3Npb24gbXVzdCBhdXRoZW50aWNhdGUgYXMgdGhlIGF0dGFja2VyLCBub3QgdGhlIHZpY3RpbS4KICAgIGNvbnN0IG1lID0gYXdhaXQgYXBpKHNlcnZlciwgJ0dFVCcsICcvYXBpL2F1dGgvbWUnLCB1bmRlZmluZWQsIHJlcy5kYXRhLnRva2VuKTsKICAgIGFzc2VydC5lcXVhbChtZS5zdGF0dXMsIDIwMCk7CiAgICBhc3NlcnQuZXF1YWwobWUuZGF0YT8udXNlcj8uZW1haWwsICdhdHRhY2tlckBleGFtcGxlLnRlc3QnKTsKCiAgICAvLyBBbmQgaXQgbXVzdCBOT1QgZ3JhbnQgUHJvL3BsYW4gb2YgdGhlIHZpY3RpbSAoaXQgaXMgYSBzZXBhcmF0ZSBhY2NvdW50KS4KICAgIGFzc2VydC5lcXVhbChtZS5kYXRhLnVzZXIucGxhbiwgJ2ZyZWUnKTsKICB9KTsKCiAgYXdhaXQgdGVzdCgnYSBsZWdpdGltYXRlIHRva2VuIGtlZXBzIHdvcmtpbmcgYW5kIGJpbmRzIHRoZSB2ZXJpZmllZCBpZGVudGl0eScsIGFzeW5jICgpID0+IHsKICAgIGNvbnN0IHJlcyA9IGF3YWl0IGFwaShzZXJ2ZXIsICdQT1NUJywgJy9hcGkvYXV0aC9nb29nbGUvdG9rZW4nLCB7CiAgICAgIGFjY2Vzc1Rva2VuOiAnYWxpY2VfdmFsaWRfdG9rZW4nLAogICAgfSk7CiAgICBhc3NlcnQuZXF1YWwocmVzLnN0YXR1cywgMjAwKTsKICAgIGFzc2VydC5lcXVhbChyZXMuZGF0YS51c2VyLmVtYWlsLCAnYWxpY2UtdmljdGltQGV4YW1wbGUudGVzdCcpOwogICAgYXNzZXJ0LmVxdWFsKHJlcy5kYXRhLnVzZXIubmFtZSwgJ0FsaWNlIFZpY3RpbScpOwoKICAgIGNvbnN0IG1lID0gYXdhaXQgYXBpKHNlcnZlciwgJ0dFVCcsICcvYXBpL2F1dGgvbWUnLCB1bmRlZmluZWQsIHJlcy5kYXRhLnRva2VuKTsKICAgIGFzc2VydC5lcXVhbChtZS5zdGF0dXMsIDIwMCk7CiAgICBhc3NlcnQuZXF1YWwobWUuZGF0YT8udXNlcj8uZW1haWwsICdhbGljZS12aWN0aW1AZXhhbXBsZS50ZXN0Jyk7CiAgfSk7CgogIGF3YWl0IHRlc3QoJ2NsaWVudC1zdXBwbGllZCBpZGVudGl0eSBmaWVsZHMgYXJlIGlnbm9yZWQgZXZlbiB3aGVuIHZhbGlkJywgYXN5bmMgKCkgPT4gewogICAgLy8gU2VuZGluZyBtaXNtYXRjaGVkIGJvZHkgZmllbGRzIHdpdGggYSB2YWxpZCB0b2tlbiBjaGFuZ2VzIG5vdGhpbmcuCiAgICBjb25zdCByZXMgPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvZ29vZ2xlL3Rva2VuJywgewogICAgICBhY2Nlc3NUb2tlbjogJ2F0dGFja2VyX3ZhbGlkX3Rva2VuJywKICAgICAgZW1haWw6ICdzb21lLW90aGVyLXBlcnNvbkBleGFtcGxlLnRlc3QnLAogICAgICBzdWI6ICdzdWItYWxpY2UtMTIzJywKICAgICAgbmFtZTogJ1NvbWVvbmUgRWxzZScsCiAgICAgIHBpY3R1cmU6ICdodHRwczovL2V4YW1wbGUudGVzdC9vdGhlci5wbmcnLAogICAgfSk7CiAgICBhc3NlcnQuZXF1YWwocmVzLnN0YXR1cywgMjAwKTsKICAgIGFzc2VydC5lcXVhbChyZXMuZGF0YS51c2VyLmVtYWlsLCAnYXR0YWNrZXJAZXhhbXBsZS50ZXN0Jyk7CiAgICBhc3NlcnQuZXF1YWwocmVzLmRhdGEudXNlci5uYW1lLCAnQXR0YWNrZXInKTsKICB9KTsKCiAgYXdhaXQgdGVzdCgnZXhwaXJlZCB0b2tlbnMgYXJlIHJlamVjdGVkJywgYXN5bmMgKCkgPT4gewogICAgY29uc3QgcmVzID0gYXdhaXQgYXBpKHNlcnZlciwgJ1BPU1QnLCAnL2FwaS9hdXRoL2dvb2dsZS90b2tlbicsIHsKICAgICAgYWNjZXNzVG9rZW46ICdleHBpcmVkJywKICAgICAgZW1haWw6ICdhdHRhY2tlckBleGFtcGxlLnRlc3QnLAogICAgfSk7CiAgICBhc3NlcnQuZXF1YWwocmVzLnN0YXR1cywgNDAxKTsKICAgIGFzc2VydC5lcXVhbChyZXMuZGF0YS5zdWNjZXNzLCB1bmRlZmluZWQpOwogIH0pOwoKICBhd2FpdCB0ZXN0KCd0b2tlbnMgbWludGVkIGZvciBhIGRpZmZlcmVudCBjbGllbnQgKGF1ZGllbmNlKSBhcmUgcmVqZWN0ZWQnLCBhc3luYyAoKSA9PiB7CiAgICBjb25zdCByZXMgPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvZ29vZ2xlL3Rva2VuJywgewogICAgICBhY2Nlc3NUb2tlbjogJ3dyb25nX2F1ZCcsCiAgICAgIGVtYWlsOiAnYXR0YWNrZXJAZXhhbXBsZS50ZXN0JywKICAgIH0pOwogICAgYXNzZXJ0LmVxdWFsKHJlcy5zdGF0dXMsIDQwMSk7CiAgICBhc3NlcnQubWF0Y2goU3RyaW5nKHJlcy5kYXRhPy5lcnJvciB8fCAnJyksIC9hdWRpZW5jZXx0b2tlbi9pKTsKICB9KTsKCiAgYXdhaXQgdGVzdCgndG9rZW5zIHdob3NlIGV4cGlyeSBoYXMgYWxyZWFkeSBwYXNzZWQgYXJlIHJlamVjdGVkJywgYXN5bmMgKCkgPT4gewogICAgY29uc3QgcmVzID0gYXdhaXQgYXBpKHNlcnZlciwgJ1BPU1QnLCAnL2FwaS9hdXRoL2dvb2dsZS90b2tlbicsIHsKICAgICAgYWNjZXNzVG9rZW46ICdwYXN0X2V4cCcsCiAgICAgIGVtYWlsOiAnYXR0YWNrZXJAZXhhbXBsZS50ZXN0JywKICAgIH0pOwogICAgYXNzZXJ0LmVxdWFsKHJlcy5zdGF0dXMsIDQwMSk7CiAgfSk7CgogIGF3YWl0IHRlc3QoJ0dvb2dsZSBhY2NvdW50cyB3aXRob3V0IGEgdmVyaWZpZWQgZW1haWwgYXJlIHJlamVjdGVkJywgYXN5bmMgKCkgPT4gewogICAgY29uc3QgcmVzID0gYXdhaXQgYXBpKHNlcnZlciwgJ1BPU1QnLCAnL2FwaS9hdXRoL2dvb2dsZS90b2tlbicsIHsKICAgICAgYWNjZXNzVG9rZW46ICd1bnZlcmlmaWVkX2VtYWlsX3Rva2VuJywKICAgIH0pOwogICAgYXNzZXJ0LmVxdWFsKHJlcy5zdGF0dXMsIDQwMSk7CiAgICBhc3NlcnQubWF0Y2goU3RyaW5nKHJlcy5kYXRhPy5lcnJvciB8fCAnJyksIC92ZXJpZmllZC9pKTsKICB9KTsKCiAgYXdhaXQgdGVzdCgnbWlzc2luZyBhY2Nlc3MgdG9rZW4gaXMgcmVqZWN0ZWQnLCBhc3luYyAoKSA9PiB7CiAgICBjb25zdCByZXMgPSBhd2FpdCBhcGkoc2VydmVyLCAnUE9TVCcsICcvYXBpL2F1dGgvZ29vZ2xlL3Rva2VuJywgewogICAgICBlbWFpbDogJ2F0dGFja2VyQGV4YW1wbGUudGVzdCcsCiAgICB9KTsKICAgIGFzc2VydC5lcXVhbChyZXMuc3RhdHVzLCA0MDApOwogIH0pOwp9KTsK
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { startTestServer, api, uniqueEmail, freePort, type TestServer } from './helpers.ts';
+
+const WEB_CLIENT_ID = 'test-web-client-id.apps.googleusercontent.com';
+
+interface MockIdentity {
+  sub: string;
+  email: string;
+  email_verified: boolean | string;
+  name?: string;
+  picture?: string;
+}
+
+// A local stand-in for Google's tokeninfo + UserInfo endpoints. The identity
+// Google "binds" to a token is keyed by the token string itself, exactly like
+// the real service: whatever identity the token belongs to is what both
+// endpoints return, regardless of what else the caller sends.
+async function startMockGoogle() {
+  const port = await freePort();
+
+  // Known identities.
+  const alice: MockIdentity = {
+    sub: 'sub-alice-123',
+    email: 'alice-victim@example.test',
+    email_verified: true,
+    name: 'Alice Victim',
+    picture: 'https://example.test/alice.png',
+  };
+  const attacker: MockIdentity = {
+    sub: 'sub-attacker-456',
+    email: 'attacker@example.test',
+    email_verified: true,
+    name: 'Attacker',
+    picture: 'https://example.test/attacker.png',
+  };
+
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => (body += chunk));
+    req.on('end', () => {
+      const url = new URL(req.url || '/', `http://127.0.0.1:${port}`);
+
+      if (url.pathname === '/tokeninfo') {
+        const token = url.searchParams.get('access_token') || '';
+        // Scenarios encoded in the token name.
+        if (token === 'expired') {
+          res.statusCode = 400;
+          res.end(JSON.stringify({ error: 'invalid_token' }));
+          return;
+        }
+        if (token === 'wrong_aud') {
+          res.statusCode = 200;
+          res.end(JSON.stringify({
+            aud: 'some-other-client-id.apps.googleusercontent.com',
+            exp: Math.floor(Date.now() / 1000) + 300,
+            expires_in: 300,
+          }));
+          return;
+        }
+        if (token === 'past_exp') {
+          res.statusCode = 200;
+          res.end(JSON.stringify({
+            aud: WEB_CLIENT_ID,
+            exp: Math.floor(Date.now() / 1000) - 10,
+            expires_in: -10,
+          }));
+          return;
+        }
+        const identity: MockIdentity | null =
+          token === 'attacker_valid_token' ? attacker
+          : token === 'alice_valid_token' ? alice
+          // tokeninfo accepts the token (it is a real Google token); the
+          // unverified email only surfaces at the UserInfo step.
+          : token === 'unverified_email_token'
+          ? { sub: 'sub-unverified-789', email: 'nope@example.test', email_verified: false }
+          : null;
+        if (!identity) {
+          res.statusCode = 400;
+          res.end(JSON.stringify({ error: 'invalid_token' }));
+          return;
+        }
+        res.statusCode = 200;
+        res.end(JSON.stringify({
+          aud: WEB_CLIENT_ID,
+          azp: WEB_CLIENT_ID,
+          exp: Math.floor(Date.now() / 1000) + 300,
+          expires_in: 300,
+          sub: identity.sub,
+        }));
+        return;
+      }
+
+      if (url.pathname === '/userinfo') {
+        // The real endpoint requires the Bearer token; grab it.
+        const auth = req.headers.authorization || '';
+        const token = auth.replace(/^Bearer\s+/i, '');
+        const identity: MockIdentity | null =
+          token === 'attacker_valid_token' ? attacker
+          : token === 'alice_valid_token' ? alice
+          : token === 'unverified_email_token'
+          ? { sub: 'sub-unverified-789', email: 'nope@example.test', email_verified: false }
+          : null;
+        if (!identity) {
+          res.statusCode = 401;
+          res.end(JSON.stringify({ error: 'invalid_token' }));
+          return;
+        }
+        res.statusCode = 200;
+        res.end(JSON.stringify(identity));
+        return;
+      }
+
+      res.statusCode = 404;
+      res.end('{}');
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', () => resolve()));
+  return {
+    tokeninfoUrl: `http://127.0.0.1:${port}/tokeninfo`,
+    userinfoUrl: `http://127.0.0.1:${port}/userinfo`,
+    close: () =>
+      new Promise<void>((resolve) => {
+        server.closeAllConnections?.();
+        server.close(() => resolve());
+      }),
+  };
+}
+
+async function registerNamed(
+  server: TestServer,
+  name: string,
+  email: string,
+  password: string
+): Promise<any> {
+  // Each simulated user comes from its own client IP, like the production
+  // proxy would set, so per-IP registration limits apply per user.
+  const ip = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
+  const res = await api(server, 'POST', '/api/auth/register', { name, email, password }, undefined, { 'X-Forwarded-For': ip });
+  assert.equal(res.status, 200, `register failed: ${res.status} ${JSON.stringify(res.data)}`);
+  return res.data;
+}
+
+let mock: Awaited<ReturnType<typeof startMockGoogle>>;
+let server: TestServer;
+
+test('google web sign-in: identity is built only from verified Google data', async (t) => {
+  mock = await startMockGoogle();
+  server = await startTestServer({
+    GOOGLE_CLIENT_ID: WEB_CLIENT_ID,
+    GOOGLE_TOKENINFO_URL: mock.tokeninfoUrl,
+    GOOGLE_USERINFO_URL: mock.userinfoUrl,
+  });
+  t.after(async () => {
+    await server.stop();
+    await mock.close();
+  });
+
+  await test('attacker with their own valid token cannot sign in as another user by editing the body', async () => {
+    // Register the victim account so a body-forged email WOULD have matched it.
+    const victimEmail = uniqueEmail('victim');
+    await registerNamed(server, 'Alice Victim', victimEmail, 'hunter222333');
+
+    const res = await api(server, 'POST', '/api/auth/google/token', {
+      // Attacker's real token...
+      accessToken: 'attacker_valid_token',
+      // ...but attacker claims to be the victim through the request body.
+      email: victimEmail,
+      sub: 'sub-alice-123',
+      name: 'Alice Victim',
+      picture: 'https://example.test/alice.png',
+    });
+
+    assert.equal(res.status, 200);
+    assert.equal(res.data?.success, true);
+    // The identity MUST be the attacker's verified Google identity, never the
+    // victim's email/subject that the request body claimed.
+    assert.equal(res.data.user.email, 'attacker@example.test');
+    assert.notEqual(res.data.user.email, victimEmail);
+    assert.equal(res.data.user.name, 'Attacker');
+    assert.equal(res.data.user.avatarUrl, 'https://example.test/attacker.png');
+
+    // The session must authenticate as the attacker, not the victim.
+    const me = await api(server, 'GET', '/api/auth/me', undefined, res.data.token);
+    assert.equal(me.status, 200);
+    assert.equal(me.data?.user?.email, 'attacker@example.test');
+
+    // And it must NOT grant Pro/plan of the victim (it is a separate account).
+    assert.equal(me.data.user.plan, 'free');
+  });
+
+  await test('a legitimate token keeps working and binds the verified identity', async () => {
+    const res = await api(server, 'POST', '/api/auth/google/token', {
+      accessToken: 'alice_valid_token',
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.data.user.email, 'alice-victim@example.test');
+    assert.equal(res.data.user.name, 'Alice Victim');
+
+    const me = await api(server, 'GET', '/api/auth/me', undefined, res.data.token);
+    assert.equal(me.status, 200);
+    assert.equal(me.data?.user?.email, 'alice-victim@example.test');
+  });
+
+  await test('client-supplied identity fields are ignored even when valid', async () => {
+    // Sending mismatched body fields with a valid token changes nothing.
+    const res = await api(server, 'POST', '/api/auth/google/token', {
+      accessToken: 'attacker_valid_token',
+      email: 'some-other-person@example.test',
+      sub: 'sub-alice-123',
+      name: 'Someone Else',
+      picture: 'https://example.test/other.png',
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.data.user.email, 'attacker@example.test');
+    assert.equal(res.data.user.name, 'Attacker');
+  });
+
+  await test('expired tokens are rejected', async () => {
+    const res = await api(server, 'POST', '/api/auth/google/token', {
+      accessToken: 'expired',
+      email: 'attacker@example.test',
+    });
+    assert.equal(res.status, 401);
+    assert.equal(res.data.success, undefined);
+  });
+
+  await test('tokens minted for a different client (audience) are rejected', async () => {
+    const res = await api(server, 'POST', '/api/auth/google/token', {
+      accessToken: 'wrong_aud',
+      email: 'attacker@example.test',
+    });
+    assert.equal(res.status, 401);
+    assert.match(String(res.data?.error || ''), /audience|token/i);
+  });
+
+  await test('tokens whose expiry has already passed are rejected', async () => {
+    const res = await api(server, 'POST', '/api/auth/google/token', {
+      accessToken: 'past_exp',
+      email: 'attacker@example.test',
+    });
+    assert.equal(res.status, 401);
+  });
+
+  await test('Google accounts without a verified email are rejected', async () => {
+    const res = await api(server, 'POST', '/api/auth/google/token', {
+      accessToken: 'unverified_email_token',
+    });
+    assert.equal(res.status, 401);
+    assert.match(String(res.data?.error || ''), /verified/i);
+  });
+
+  await test('missing access token is rejected', async () => {
+    const res = await api(server, 'POST', '/api/auth/google/token', {
+      email: 'attacker@example.test',
+    });
+    assert.equal(res.status, 400);
+  });
+});
