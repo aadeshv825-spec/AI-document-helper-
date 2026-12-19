@@ -1,1 +1,10 @@
-aW1wb3J0IGNyeXB0byBmcm9tICdjcnlwdG8nOwoKLy8gVGhlIHNpbmdsZSBwYXNzd29yZC1oYXNoaW5nIHNjaGVtZSBldmVyeSB3cml0ZSBwYXRoIHVzZXMsIHNvIHRoZQovLyBkZXZlbG9wbWVudCBpbi1tZW1vcnkgc3RvcmUgYW5kIHRoZSBQb3N0Z3JlU1FMIHN0b3JlIGNhbiBuZXZlciBkcmlmdAovLyBhcGFydCBvbiBob3cgYSBwYXNzd29yZCBpcyBoYXNoZWQuCmV4cG9ydCBjb25zdCBQQVNTV09SRF9JVEVSQVRJT05TID0gMzEwMDAwOwoKZXhwb3J0IGZ1bmN0aW9uIGhhc2hQYXNzd29yZChwYXNzd29yZDogc3RyaW5nLCBzYWx0OiBzdHJpbmcpOiBzdHJpbmcgewogIHJldHVybiBjcnlwdG8ucGJrZGYyU3luYyhwYXNzd29yZCwgc2FsdCwgUEFTU1dPUkRfSVRFUkFUSU9OUywgNjQsICdzaGE1MTInKS50b1N0cmluZygnaGV4Jyk7Cn0K
+import crypto from 'crypto';
+
+// The single password-hashing scheme every write path uses, so the
+// development in-memory store and the PostgreSQL store can never drift
+// apart on how a password is hashed.
+export const PASSWORD_ITERATIONS = 310000;
+
+export function hashPassword(password: string, salt: string): string {
+  return crypto.pbkdf2Sync(password, salt, PASSWORD_ITERATIONS, 64, 'sha512').toString('hex');
+}
