@@ -1,7 +1,9 @@
+import './env.ts';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { PostgresStore } from './db.ts';
+import { hashPassword } from './password.ts';
 
 export interface StoredUser {
   id: string;
@@ -126,10 +128,6 @@ export function isUserAdmin(user: StoredUser | null | undefined): boolean {
     return user.authProvider === 'google';
   }
   return user.role === 'admin';
-}
-
-function hashPassword(password: string, salt: string): string {
-  return crypto.pbkdf2Sync(password, salt, 310000, 64, 'sha512').toString('hex');
 }
 
 function verifyHash(password: string, salt: string, expectedHash: string, iterations?: number): boolean {
@@ -267,8 +265,12 @@ export async function initStore(): Promise<void> {
   }
 }
 
-// Initial auto-load at module import
-void initStore().catch((err) => {
+// Initial auto-load at module import. The server awaits `storeReady` before it
+// starts listening, so requests are never served against an uninitialized store
+// (migrations + cache hydration), and startup fails loudly when a required
+// database cannot be reached.
+export const storeReady: Promise<void> = initStore();
+void storeReady.catch((err) => {
   console.warn('[Store] Initial auto-load note:', err?.message || err);
 });
 
@@ -311,17 +313,23 @@ export function registerUser(name: string, email: string, password: string): { u
 export function authenticateUser(email: string, password: string): { user: StoredUser; token: string } {
   const normalizedEmail = email.trim().toLowerCase();
   const user = users.find((u) => u.email.toLowerCase() === normalizedEmail);
+  // One generic message for "no such account", "Google-only account" and
+  // "wrong password" so login cannot be used to enumerate registered emails.
+  const genericLoginError =
+    'Incorrect email or password. Please verify your credentials and try again.';
+
   if (!user) {
-    throw new Error('No account found with this email address.');
+    throw new Error(genericLoginError);
   }
 
   if (!user.passwordHash || !user.salt) {
-    throw new Error('This account was created with Google. Please use "Continue with Google" to sign in.');
+    // Google-only account: same generic message (see note above).
+    throw new Error(genericLoginError);
   }
 
   const valid = verifyHash(password, user.salt, user.passwordHash, user.passwordIterations);
   if (!valid) {
-    throw new Error('Incorrect password. Please verify your credentials and try again.');
+    throw new Error(genericLoginError);
   }
 
   const token = createSession(user.id);
@@ -508,6 +516,9 @@ export function deleteUserAccount(userId: string): void {
   users = users.filter((u) => u.id !== userId);
   sessions = sessions.filter((s) => s.userId !== userId);
   documents = documents.filter((d) => d.userId !== userId);
+  for (const [key, record] of passwordResetTokens.entries()) {
+    if (record.userId === userId) passwordResetTokens.delete(key);
+  }
 
   writeJsonFile(getFilePath('users.json'), users);
   writeJsonFile(getFilePath('sessions.json'), sessions);
@@ -516,6 +527,7 @@ export function deleteUserAccount(userId: string): void {
     pgStore.deleteUser(userId);
     pgStore.deleteSessionsForUser(userId);
     pgStore.deleteDocumentsForUser(userId);
+    pgStore.deletePasswordResetsForUser(userId);
   }
 }
 
@@ -841,6 +853,189 @@ export async function deletePendingPurchase(purchaseToken: string): Promise<void
   }
   delete pendingPurchases[purchaseToken];
   writeJsonFile(getFilePath('pending-purchases.json'), pendingPurchases);
+}
+
+// ---------------------------------------------------------------
+// PASSWORD RESET TOKENS
+// ---------------------------------------------------------------
+// Persisted in PostgreSQL when configured (survives restarts and is shared
+// across instances); falls back to an in-memory map in JSON/dev mode.
+export interface PasswordResetTokenRecord {
+  tokenHash: string;
+  userId: string;
+  email: string;
+  createdAt: number;
+  expiresAt: number;
+}
+
+let passwordResetTokens = new Map<string, PasswordResetTokenRecord>();
+
+export async function savePasswordResetToken(
+  record: PasswordResetTokenRecord,
+  timeoutMs = 2500
+): Promise<boolean> {
+  if (pgStore) {
+    const mark = getWriteMark();
+    pgStore.insertPasswordReset(record);
+    return await confirmPersisted(mark, timeoutMs);
+  }
+  passwordResetTokens.set(record.tokenHash, record);
+  return true;
+}
+
+/**
+ * Consumes a reset token exactly once. In PostgreSQL the delete-and-return is
+ * a single atomic statement, so concurrent confirmations cannot both succeed.
+ */
+export async function consumePasswordResetToken(
+  tokenHash: string
+): Promise<PasswordResetTokenRecord | null> {
+  if (pgStore) {
+    return pgStore.consumePasswordReset(tokenHash);
+  }
+  const record = passwordResetTokens.get(tokenHash);
+  if (record) passwordResetTokens.delete(tokenHash);
+  return record || null;
+}
+
+export type CompletePasswordResetStatus =
+  | 'ok'
+  | 'invalid-token'
+  | 'user-missing'
+  | 'db-unavailable';
+
+export interface CompletePasswordResetResult {
+  status: CompletePasswordResetStatus;
+  /** The claimed (consumed) token record, when one existed. */
+  claimed: PasswordResetTokenRecord | null;
+  /** The updated user, after the password change is durably persisted. */
+  user?: StoredUser;
+}
+
+/**
+ * Atomically consumes a password-reset token and updates the user's password.
+ *
+ * PostgreSQL mode: claim, password update and session revocation run in one
+ * transaction. If the transaction cannot commit (database unavailable or a
+ * transient failure) nothing is changed and the token is NOT consumed, so the
+ * user can simply retry with the same link. Success is reported only after the
+ * commit; the in-memory cache is then brought in line with the database.
+ *
+ * Development mode (no PostgreSQL): the same semantics are applied to the
+ * in-memory map synchronously.
+ */
+export async function completePasswordReset(
+  tokenHash: string,
+  newPassword: string
+): Promise<CompletePasswordResetResult> {
+  if (!newPassword || newPassword.length < 6) {
+    throw new Error('Password must be at least 6 characters long.');
+  }
+
+  const now = Date.now();
+
+  if (pgStore) {
+    let dbResult;
+    try {
+      dbResult = await pgStore.completePasswordReset(tokenHash, newPassword, now);
+    } catch (err: any) {
+      console.error(
+        '[Store] Password reset transaction failed; token NOT consumed:',
+        err?.code || '',
+        err?.message || err
+      );
+      return { status: 'db-unavailable', claimed: null };
+    }
+
+    if (dbResult.outcome === 'invalid' || dbResult.outcome === 'expired') {
+      return { status: 'invalid-token', claimed: dbResult.claimed };
+    }
+    if (dbResult.outcome === 'user-missing') {
+      return { status: 'user-missing', claimed: dbResult.claimed };
+    }
+
+    const updatedUser = dbResult.updatedUser as StoredUser;
+
+    // The database is the source of truth now that the transaction committed.
+    const idx = users.findIndex((u) => u.id === updatedUser.id);
+    if (idx >= 0) users[idx] = updatedUser;
+    else users.push(updatedUser);
+    sessions = sessions.filter((s) => s.userId !== updatedUser.id);
+    writeJsonFile(getFilePath('users.json'), users);
+    writeJsonFile(getFilePath('sessions.json'), sessions);
+
+    return { status: 'ok', claimed: dbResult.claimed, user: updatedUser };
+  }
+
+  // Development mode: mirror the transactional semantics in memory.
+  const record = passwordResetTokens.get(tokenHash) || null;
+  if (!record) return { status: 'invalid-token', claimed: null };
+  passwordResetTokens.delete(tokenHash);
+  if (record.expiresAt <= now) return { status: 'invalid-token', claimed: record };
+
+  const user = users.find((u) => u.id === record.userId);
+  if (!user) return { status: 'user-missing', claimed: record };
+
+  const salt = crypto.randomBytes(16).toString('hex');
+  user.passwordHash = hashPassword(newPassword, salt);
+  user.salt = salt;
+  user.passwordIterations = 310000;
+  user.authProvider = user.authProvider || 'password';
+  sessions = sessions.filter((s) => s.userId !== user.id);
+  writeJsonFile(getFilePath('users.json'), users);
+  writeJsonFile(getFilePath('sessions.json'), sessions);
+
+  return { status: 'ok', claimed: record, user };
+}
+
+/**
+ * Atomically claims an RTDN event. Returns true only when this caller is the
+ * one that will process it; duplicate deliveries (or a second concurrent
+ * notification with the same id) get false. Replaces the racy
+ * hasProcessedRtdnEvent() / recordRtdnEvent() check-then-act pair.
+ */
+export async function claimRtdnEvent(
+  eventId: string,
+  eventTimeMillis: number,
+  purchaseToken?: string,
+  notificationType?: number
+): Promise<boolean> {
+  if (pgStore) {
+    try {
+      return await pgStore.claimRtdnEvent(eventId, eventTimeMillis, purchaseToken, notificationType);
+    } catch (err: any) {
+      // If the claim cannot be persisted we must not process the event: a
+      // duplicate delivery could otherwise apply the same change twice.
+      console.error('[Store] RTDN claim failed; treating event as unprocessed:', err?.message || err);
+      throw err;
+    }
+  }
+
+  if (rtdnEvents[eventId]) return false;
+  rtdnEvents[eventId] = {
+    eventTimeMillis,
+    purchaseToken,
+    notificationType,
+    processedAt: Date.now(),
+  };
+  writeJsonFile(getFilePath('rtdn-events.json'), rtdnEvents);
+  return true;
+}
+
+export async function deletePasswordResetToken(tokenHash: string): Promise<void> {
+  if (pgStore) {
+    pgStore.deletePasswordReset(tokenHash);
+  }
+  passwordResetTokens.delete(tokenHash);
+}
+
+export async function purgeExpiredPasswordResetTokens(now = Date.now()): Promise<void> {
+  if (pgStore) {
+    pgStore.deleteExpiredPasswordResets(now);
+  }
+  for (const [key, record] of passwordResetTokens.entries()) {
+    if (record.expiresAt <= now) passwordResetTokens.delete(key);
+  }
 }
 
 export async function checkDatabaseReadiness(): Promise<{ ready: boolean; configured: boolean; error?: string }> {

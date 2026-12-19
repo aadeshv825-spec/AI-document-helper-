@@ -1,8 +1,8 @@
+import './server/env.ts';
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
-import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import {
   registerUser,
@@ -22,10 +22,8 @@ import {
   syncUserDocuments,
   checkRateLimit,
   getDailyUsage,
-  canPerformAiAction,
   reserveDailyUsage,
   releaseDailyUsage,
-  incrementDailyUsage,
   invalidateSession,
   createSession,
   setUserPassword,
@@ -50,6 +48,13 @@ import {
   savePendingPurchase,
   getPendingPurchase,
   deletePendingPurchase,
+  savePasswordResetToken,
+  consumePasswordResetToken,
+  completePasswordReset,
+  claimRtdnEvent,
+  deletePasswordResetToken,
+  purgeExpiredPasswordResetTokens,
+  storeReady,
 } from './server/store.ts';
 import type { StoredUser, GooglePlayPurchaseRecord } from './server/store.ts';
 import {
@@ -61,8 +66,7 @@ import {
   verifySubscriptionWithGooglePlay,
   PLAY_PACKAGE_NAME,
 } from './server/googlePlayPublisher.ts';
-
-dotenv.config();
+import { verifyGoogleAccessToken } from './server/googleAccessToken.ts';
 
 // Enforce database persistence in production when requested
 if (process.env.REQUIRE_DATABASE === 'true' && (!process.env.DATABASE_URL || process.env.DATABASE_URL.trim() === '')) {
@@ -72,6 +76,15 @@ if (process.env.REQUIRE_DATABASE === 'true' && (!process.env.DATABASE_URL || pro
 
 const app = express();
 app.set('trust proxy', 1);
+
+// Baseline security headers applied to every response.
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Frame-Options', 'DENY');
+  next();
+});
+
 const PORT = process.env.NGINX_PORT 
   ? (Number(process.env.DEFAULT_APP_PORT) || 3000) 
   : (Number(process.env.PORT) || 3000);
@@ -162,10 +175,14 @@ function getAuthContext(req: express.Request): { user: StoredUser | null; identi
   return { user, identifier, isPro };
 }
 
-// Server-side AI usage check middleware helper
-function checkAiUsage(req: express.Request, res: express.Response): { user: StoredUser | null; identifier: string; isPro: boolean } | null {
+// Server-side AI usage check middleware helper.
+// Reserves the daily free action atomically (check + increment in one step)
+// so concurrent requests cannot exceed the free quota. A successful action
+// keeps the reservation; a failed action refunds it via releaseDailyUsage.
+function checkAiUsage(req: express.Request, res: express.Response): { user: StoredUser | null; identifier: string; isPro: boolean; usageKey: string } | null {
   const authCtx = getAuthContext(req);
-  if (!canPerformAiAction(authCtx.identifier, authCtx.isPro)) {
+  const reservation = reserveDailyUsage(authCtx.identifier, authCtx.isPro);
+  if (!reservation.allowed) {
     const currentUsage = getDailyUsage(authCtx.identifier, authCtx.isPro);
     res.status(429).json({
       error: 'Daily free limit reached (5/5 actions used today). Upgrade to Pro for unlimited AI actions.',
@@ -174,7 +191,7 @@ function checkAiUsage(req: express.Request, res: express.Response): { user: Stor
     });
     return null;
   }
-  return authCtx;
+  return { ...authCtx, usageKey: reservation.key };
 }
 
 // Lazy initialization of Gemini API
@@ -376,7 +393,6 @@ Respond STRICTLY with valid JSON in this exact structure:
 
     const parsed = parseJsonFromText(response.text || '');
     if (parsed) {
-      incrementDailyUsage(authCtx.identifier);
       const extractedText =
         parsed.extractedText !== undefined
           ? parsed.extractedText
@@ -392,7 +408,6 @@ Respond STRICTLY with valid JSON in this exact structure:
       });
     }
 
-    incrementDailyUsage(authCtx.identifier);
     return res.json({
       extractedText: response.text || 'No readable text could be identified in the image.',
       detectedLanguage: 'Auto-detected',
@@ -401,6 +416,7 @@ Respond STRICTLY with valid JSON in this exact structure:
     });
   } catch (err: any) {
     console.error('Error in /api/photo-to-text:', err);
+    if (authCtx.usageKey) releaseDailyUsage(authCtx.usageKey);
     res.status(500).json({
       error: getSafeAiErrorMessage(err, 'Failed to process document photo. Please verify image clarity and try again.'),
     });
@@ -473,7 +489,6 @@ Output STRICTLY valid JSON with this exact schema:
     });
 
     const parsed = parseJsonFromText(response.text || '');
-    incrementDailyUsage(authCtx.identifier);
     if (parsed && parsed.summary) {
       return res.json(parsed);
     }
@@ -487,6 +502,7 @@ Output STRICTLY valid JSON with this exact schema:
     });
   } catch (err: any) {
     console.error('Error in /api/pdf-summary:', err);
+    if (authCtx.usageKey) releaseDailyUsage(authCtx.usageKey);
     res.status(500).json({
       error: getSafeAiErrorMessage(err, 'Failed to summarize document. Please ensure document contents are readable.'),
     });
@@ -544,7 +560,6 @@ Return STRICTLY valid JSON:
     });
 
     const parsed = parseJsonFromText(response.text || '');
-    incrementDailyUsage(authCtx.identifier);
     if (parsed && parsed.answer) {
       return res.json(parsed);
     }
@@ -556,6 +571,7 @@ Return STRICTLY valid JSON:
     });
   } catch (err: any) {
     console.error('Error in /api/ask-document:', err);
+    if (authCtx.usageKey) releaseDailyUsage(authCtx.usageKey);
     res.status(500).json({
       error: getSafeAiErrorMessage(err, 'Failed to answer question on document.'),
     });
@@ -613,7 +629,6 @@ Output STRICTLY valid JSON:
     });
 
     const parsed = parseJsonFromText(response.text || '');
-    incrementDailyUsage(authCtx.identifier);
     if (parsed && parsed.translatedText) {
       return res.json(parsed);
     }
@@ -626,6 +641,7 @@ Output STRICTLY valid JSON:
     });
   } catch (err: any) {
     console.error('Error in /api/hindi-translation:', err);
+    if (authCtx.usageKey) releaseDailyUsage(authCtx.usageKey);
     res.status(500).json({
       error: getSafeAiErrorMessage(err, 'Failed to translate document text.'),
     });
@@ -684,7 +700,6 @@ Return STRICTLY valid JSON:
     });
 
     const parsed = parseJsonFromText(response.text || '');
-    incrementDailyUsage(authCtx.identifier);
     if (parsed && parsed.content) {
       return res.json(parsed);
     }
@@ -696,6 +711,7 @@ Return STRICTLY valid JSON:
     });
   } catch (err: any) {
     console.error('Error in /api/ai-writer:', err);
+    if (authCtx.usageKey) releaseDailyUsage(authCtx.usageKey);
     res.status(500).json({
       error: getSafeAiErrorMessage(err, 'Failed to draft document with AI.'),
     });
@@ -802,7 +818,6 @@ Return STRICTLY valid JSON:
     });
 
     const parsed = parseJsonFromText(response.text || '');
-    incrementDailyUsage(authCtx.identifier);
     if (parsed) {
       return res.json({ success: true, data: parsed });
     }
@@ -816,6 +831,7 @@ Return STRICTLY valid JSON:
     });
   } catch (err: any) {
     console.error('Error in /api/quick-action:', err);
+    if (authCtx.usageKey) releaseDailyUsage(authCtx.usageKey);
     res.status(500).json({
       error: getSafeAiErrorMessage(err, 'Failed to execute quick action.'),
     });
@@ -846,7 +862,7 @@ function serializeUser(user: StoredUser | null | undefined) {
   };
 }
 
-app.post('/api/auth/register', (req, res) => {
+app.post('/api/auth/register', async (req, res) => {
   try {
     const { name, email, password } = req.body;
     if (!email || !password) {
@@ -856,7 +872,19 @@ app.post('/api/auth/register', (req, res) => {
       return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
     }
 
+    const mark = getWriteMark();
     const { user, token } = registerUser(name || '', email, password);
+
+    // Confirm the account (and its session) reached PostgreSQL before
+    // reporting success, so a restart can never silently lose a new account.
+    const persisted = await confirmPersisted(mark, 8000);
+    if (!persisted) {
+      return res.status(503).json({
+        error: 'Your account was created but could not be saved to the database yet. Please wait a moment and try signing in; if sign-in fails, try registering again.',
+        persistenceFailed: true,
+      });
+    }
+
     const usage = getDailyUsage(user.id, user.plan === 'pro');
     res.json({
       token,
@@ -868,7 +896,7 @@ app.post('/api/auth/register', (req, res) => {
   }
 });
 
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
@@ -886,8 +914,20 @@ app.post('/api/auth/login', (req, res) => {
     }
 
     try {
+      const mark = getWriteMark();
       const { user, token } = authenticateUser(email, password);
       failedLoginAttempts.delete(bruteKey);
+
+      // Confirm the session reached PostgreSQL before reporting success, so
+      // users are never handed a token that a restart would silently drop.
+      const persisted = await confirmPersisted(mark, 8000);
+      if (!persisted) {
+        return res.status(503).json({
+          error: 'Signed in, but the session could not be saved to the database. Please try again in a moment.',
+          persistenceFailed: true,
+        });
+      }
+
       const usage = getDailyUsage(user.id, user.plan === 'pro');
       res.json({
         token,
@@ -908,7 +948,7 @@ app.post('/api/auth/login', (req, res) => {
 });
 
 // Authenticated password change endpoint
-app.post('/api/auth/change-password', (req, res) => {
+app.post('/api/auth/change-password', async (req, res) => {
   const { user } = getAuthContext(req);
   if (!user) {
     return res.status(401).json({ error: 'Authentication required.' });
@@ -924,7 +964,26 @@ app.post('/api/auth/change-password', (req, res) => {
   }
 
   try {
+    const mark = getWriteMark();
     setUserPassword(user.id, newPassword);
+
+    // Do not hand out a new session until the password change is durably
+    // persisted; otherwise a database outage could leave the user signed in
+    // with a password that silently reverts on the next restart.
+    const persisted = await confirmPersisted(mark, 8000);
+    if (!persisted) {
+      // Keep the user signed in: hand back a fresh session token even though
+      // the change could not be confirmed yet (the queued write still lands
+      // once the database recovers).
+      const recoveryToken = createSession(user.id);
+      return res.status(503).json({
+        error: 'The password was updated but could not yet be confirmed with the database. Please try again in a moment; you remain signed in.',
+        persistenceFailed: true,
+        token: recoveryToken,
+        user: serializeUser(getUserByToken(recoveryToken)),
+      });
+    }
+
     const newToken = createSession(user.id);
     const updated = getUserByToken(newToken);
     res.json({
@@ -937,25 +996,159 @@ app.post('/api/auth/change-password', (req, res) => {
   }
 });
 
-// Password reset token store
-interface PasswordResetToken {
-  tokenHash: string;
-  email: string;
-  expiresAt: number;
+// Reset tokens are persisted by the store layer (PostgreSQL when configured,
+// otherwise an in-memory map). Drop expired ones periodically.
+const passwordResetCleanupTimer = setInterval(() => {
+  void purgeExpiredPasswordResetTokens();
+}, 5 * 60 * 1000);
+if (typeof passwordResetCleanupTimer.unref === 'function') passwordResetCleanupTimer.unref();
+
+// Password reset email delivery via Resend (https://resend.com).
+// Returns { sent: false, error } when delivery is not configured or fails, so a
+// caller can never report success without a real provider response.
+const RESEND_API_KEY = (process.env.RESEND_API_KEY || '').trim();
+const PASSWORD_RESET_EMAIL_FROM = (process.env.PASSWORD_RESET_EMAIL_FROM || '').trim();
+// Trusted public base URL used to build reset links. This must be an explicitly
+// configured production value; it is never derived from the request Host header.
+const PASSWORD_RESET_APP_URL = (process.env.APP_URL || '').replace(/\/+$/, '').trim();
+// Resend API endpoint. Overridable so tests (and self-hosted setups) can point
+// at a mock or alternate endpoint instead of the public Resend service.
+const RESEND_API_URL = (process.env.RESEND_API_URL || 'https://api.resend.com/emails').trim();
+// Lifetime of a reset token. Overridable so the expiry behaviour can be tested
+// without waiting the full default of 15 minutes.
+const PASSWORD_RESET_TTL_MS =
+  Number(process.env.PASSWORD_RESET_TTL_MS) > 0 ? Number(process.env.PASSWORD_RESET_TTL_MS) : 15 * 60 * 1000;
+
+function isPasswordResetEmailConfigured(): boolean {
+  // The reset-link base must be HTTPS, so a reset token is never sent in clear
+  // text over an insecure link. This matches what .env.example documents.
+  return Boolean(
+    RESEND_API_KEY &&
+      PASSWORD_RESET_EMAIL_FROM &&
+      PASSWORD_RESET_APP_URL.startsWith('https://')
+  );
 }
-const passwordResetTokens = new Map<string, PasswordResetToken>();
+
+async function sendPasswordResetEmail(
+  toEmail: string,
+  resetUrl: string
+): Promise<{ sent: boolean; error?: string }> {
+  if (!isPasswordResetEmailConfigured()) {
+    return { sent: false, error: 'email-provider-not-configured' };
+  }
+  try {
+    const response = await fetch(RESEND_API_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: PASSWORD_RESET_EMAIL_FROM,
+        to: [toEmail],
+        subject: 'Reset your AI Document Helper password',
+        html:
+          '<p>We received a request to reset your AI Document Helper password.</p>' +
+          `<p><a href="${resetUrl}">Choose a new password</a> (this link expires in 15 minutes).</p>` +
+          '<p>If you did not request this, you can safely ignore this email.</p>',
+      }),
+    });
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      return {
+        sent: false,
+        error: `resend-http-${response.status}${detail ? `: ${detail.slice(0, 200)}` : ''}`,
+      };
+    }
+    return { sent: true };
+  } catch (err: any) {
+    return { sent: false, error: `resend-request-failed: ${err?.message || String(err)}` };
+  }
+}
 
 app.get('/api/auth/password-reset/status', (req, res) => {
-  const isAvailable = Boolean(process.env.PASSWORD_RESET_EMAIL_FROM || process.env.SMTP_HOST || process.env.RESEND_API_KEY);
+  // Report availability for the provider that is actually implemented (Resend).
+  // The previous version also treated SMTP_HOST as "available" even though no
+  // SMTP code path exists, advertising a flow that could not send anything.
+  const isAvailable = isPasswordResetEmailConfigured();
   res.json({
     available: isAvailable,
     configured: isAvailable,
   });
 });
 
-app.post('/api/auth/password-reset/request', (req, res) => {
-  const isAvailable = Boolean(process.env.PASSWORD_RESET_EMAIL_FROM || process.env.SMTP_HOST || process.env.RESEND_API_KEY);
-  if (!isAvailable) {
+async function issuePasswordResetForUser(user: { id: string; email: string }): Promise<void> {
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+  const now = Date.now();
+  const stored = await savePasswordResetToken({
+    tokenHash,
+    userId: user.id,
+    email: user.email,
+    createdAt: now,
+    expiresAt: now + PASSWORD_RESET_TTL_MS,
+  });
+  if (!stored) {
+    // A link that was never persisted would be a lie, so do not send one.
+    console.warn(`[Auth] Password reset token could not be persisted for ${user.email}; no email sent.`);
+    return;
+  }
+  // Build the reset link only from the trusted, explicitly configured APP_URL.
+  // It must never fall back to the request Host header, which an attacker can
+  // control in order to redirect the reset link to their own domain.
+  // Put the token in the URL fragment so it is never sent to the server, kept
+  // out of access logs and never leaked through the Referer header.
+  const resetUrl = `${PASSWORD_RESET_APP_URL}/reset-password#token=${rawToken}`;
+  const delivery = await sendPasswordResetEmail(user.email, resetUrl);
+  if (delivery.sent) {
+    console.log(`[Auth] Password reset email sent to ${user.email}`);
+  } else {
+    // Discard the token if it could not be delivered, so we never leave an
+    // undeliverable reset token lying around.
+    await deletePasswordResetToken(tokenHash);
+    console.warn(`[Auth] Password reset email NOT sent for ${user.email}: ${delivery.error}`);
+  }
+}
+
+// -------------------------------------------------------------
+// Dedicated password-reset request rate limiting
+// -------------------------------------------------------------
+// Reset emails are a flooding vector: an attacker can spam a victim's inbox
+// (or burn the email provider's quota) by requesting resets repeatedly. Two
+// independent counters apply: one per client IP and one per normalized email
+// address. The response is identical whether or not the account exists, so
+// the limits never leak account existence.
+const PASSWORD_RESET_IP_LIMIT =
+  Number(process.env.PASSWORD_RESET_IP_RATE_LIMIT) > 0 ? Number(process.env.PASSWORD_RESET_IP_RATE_LIMIT) : 5;
+const PASSWORD_RESET_EMAIL_LIMIT =
+  Number(process.env.PASSWORD_RESET_EMAIL_RATE_LIMIT) > 0 ? Number(process.env.PASSWORD_RESET_EMAIL_RATE_LIMIT) : 3;
+const PASSWORD_RESET_WINDOW_MS = 60 * 60 * 1000; // one hour
+
+const passwordResetAttempts = new Map<string, { count: number; resetAt: number }>();
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, rec] of passwordResetAttempts.entries()) {
+    if (now > rec.resetAt) passwordResetAttempts.delete(key);
+  }
+}, 10 * 60 * 1000).unref?.();
+
+function checkPasswordResetLimit(key: string, limit: number): { allowed: boolean; retryAfter?: number } {
+  const now = Date.now();
+  const rec = passwordResetAttempts.get(key);
+  if (!rec || now > rec.resetAt) {
+    passwordResetAttempts.set(key, { count: 1, resetAt: now + PASSWORD_RESET_WINDOW_MS });
+    return { allowed: true };
+  }
+  if (rec.count >= limit) {
+    return { allowed: false, retryAfter: Math.ceil((rec.resetAt - now) / 1000) };
+  }
+  rec.count += 1;
+  return { allowed: true };
+}
+
+app.post('/api/auth/password-reset/request', async (req, res) => {
+  if (!isPasswordResetEmailConfigured()) {
     return res.status(503).json({
       error: 'Password reset via email is currently unavailable because an email delivery service has not been configured in the production environment. Please sign in with Google or contact support.',
       available: false,
@@ -967,55 +1160,154 @@ app.post('/api/auth/password-reset/request', (req, res) => {
     return res.status(400).json({ error: 'Please enter a valid email address.' });
   }
 
-  const user = getUserByEmail(email);
-  if (user) {
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-    passwordResetTokens.set(tokenHash, {
-      tokenHash,
-      email: user.email,
-      expiresAt: Date.now() + 15 * 60 * 1000,
-    });
-    console.log(`[Auth] Password reset token dispatched for ${user.email}`);
+  const normalizedEmail = String(email).trim().toLowerCase();
+
+  // Dedicated abuse protection for reset emails (independent of the generic
+  // API rate limit): one counter per client IP, one per normalized address.
+  const clientIp = typeof req.headers['x-forwarded-for'] === 'string'
+    ? (req.headers['x-forwarded-for'] as string).split(',')[0].trim()
+    : (req.ip || req.socket.remoteAddress || '127.0.0.1');
+  const ipLimit = checkPasswordResetLimit(`ip:${clientIp}`, PASSWORD_RESET_IP_LIMIT);
+  if (!ipLimit.allowed) {
+    return res.status(429).json({ error: 'Too many password reset requests. Please try again later.', retryAfter: ipLimit.retryAfter });
+  }
+  const emailLimit = checkPasswordResetLimit(`email:${normalizedEmail}`, PASSWORD_RESET_EMAIL_LIMIT);
+  if (!emailLimit.allowed) {
+    return res.status(429).json({ error: 'Too many password reset requests. Please try again later.', retryAfter: emailLimit.retryAfter });
   }
 
+  const user = getUserByEmail(normalizedEmail);
+  if (user) {
+    try {
+      await issuePasswordResetForUser(user);
+    } catch (err: any) {
+      console.error('[Auth] Password reset request failed:', err?.message || err);
+    }
+  }
+
+  // Always the same response, whether or not the account exists and whether or
+  // not delivery succeeded, to avoid leaking account existence.
   res.json({
     success: true,
     message: 'If an account exists for this email address, password reset instructions have been sent.',
   });
 });
 
-app.post('/api/auth/password-reset/confirm', (req, res) => {
+app.post('/api/auth/password-reset/confirm', async (req, res) => {
   const { token, newPassword } = req.body;
   if (!token || !newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
     return res.status(400).json({ error: 'Invalid reset token or password too short (minimum 6 characters).' });
   }
 
-  const tokenHash = crypto.createHash('sha256').update(token.trim()).digest('hex');
-  const record = passwordResetTokens.get(tokenHash);
-  if (!record || record.expiresAt <= Date.now()) {
-    passwordResetTokens.delete(tokenHash);
-    return res.status(400).json({ error: 'This password reset link is invalid or has expired. Please request a new one.' });
-  }
+  try {
+    const tokenHash = crypto.createHash('sha256').update(String(token).trim()).digest('hex');
 
-  const user = getUserByEmail(record.email);
-  if (!user) {
-    passwordResetTokens.delete(tokenHash);
-    return res.status(400).json({ error: 'User account not found.' });
-  }
+    // Atomic consume + update: in PostgreSQL the token claim, the password
+    // update and the session revocation commit in a single transaction, so a
+    // valid token is never burned when the update cannot be committed and
+    // concurrent confirmations of the same link cannot both succeed. The
+    // response is sent only after the new password is durably persisted.
+    const result = await completePasswordReset(tokenHash, newPassword);
 
-  setUserPassword(user.id, newPassword);
-  passwordResetTokens.delete(tokenHash);
-  res.json({
-    success: true,
-    message: 'Your password has been reset successfully. Please sign in with your new password.',
-  });
+    switch (result.status) {
+      case 'ok':
+        return res.json({
+          success: true,
+          message: 'Your password has been reset successfully. Please sign in with your new password.',
+        });
+      case 'db-unavailable':
+        console.error('[Auth] Password reset could not be committed; token left unconsumed for retry.');
+        return res.status(503).json({
+          error: 'Could not reset your password right now because the database is temporarily unavailable. Your reset link is still valid; please try again in a moment.',
+          retryable: true,
+        });
+      default:
+        // invalid-token (used, expired or unknown) and user-missing both get
+        // the same public message so nothing about accounts leaks.
+        return res.status(400).json({ error: 'This password reset link is invalid or has expired. Please request a new one.' });
+    }
+  } catch (err: any) {
+    console.error('[Auth] Password reset confirmation failed:', err?.message || err);
+    res.status(500).json({ error: 'Could not reset your password right now. Please try again.' });
+  }
 });
 
 app.get('/reset-password', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Frame-Options', 'DENY');
-  res.send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Reset Password</title></head><body><div id="root">Reset Password</div></body></html>`);
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Reset Password - AI Document Helper</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#0f172a; color:#e2e8f0; margin:0; display:flex; min-height:100vh; align-items:center; justify-content:center; }
+  main { width:100%; max-width:360px; padding:24px; }
+  h1 { font-size:1.25rem; margin:0 0 16px; }
+  label { display:block; font-size:.85rem; margin:12px 0 4px; color:#94a3b8; }
+  input { width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; font-size:1rem; }
+  button { width:100%; margin-top:20px; padding:13px; border:0; border-radius:10px; background:#6366f1; color:#fff; font-size:1rem; font-weight:600; }
+  button:disabled { opacity:.6; }
+  #msg { margin-top:16px; font-size:.9rem; line-height:1.4; }
+  .ok { color:#4ade80; } .err { color:#f87171; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Choose a new password</h1>
+  <form id="reset-form" novalidate>
+    <label for="pw">New password (min 6 characters)</label>
+    <input id="pw" type="password" autocomplete="new-password" minlength="6" required />
+    <label for="pw2">Confirm new password</label>
+    <input id="pw2" type="password" autocomplete="new-password" minlength="6" required />
+    <button id="submit" type="submit">Set new password</button>
+  </form>
+  <p id="msg" role="status"></p>
+</main>
+<script>
+  // The token is read from the URL fragment client-side, so it never reaches
+  // the server (fall back to the query string for older links).
+  var TOKEN = (function () {
+    var m = (location.hash || '').match(/token=([A-Za-z0-9_-]+)/);
+    if (m) return m[1];
+    try { return new URLSearchParams(location.search).get('token') || ''; } catch (e) { return ''; }
+  })();
+  var form = document.getElementById('reset-form');
+  var msg = document.getElementById('msg');
+  var submit = document.getElementById('submit');
+  function setMsg(text, ok) { msg.textContent = text; msg.className = ok ? 'ok' : 'err'; }
+  if (!TOKEN) setMsg('This reset link is missing its token. Please request a new reset email.', false);
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (!TOKEN) return;
+    var pw = document.getElementById('pw').value;
+    var pw2 = document.getElementById('pw2').value;
+    if (pw.length < 6) { setMsg('Password must be at least 6 characters.', false); return; }
+    if (pw !== pw2) { setMsg('The two passwords do not match.', false); return; }
+    submit.disabled = true;
+    setMsg('Updating your password...', true);
+    fetch('/api/auth/password-reset/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: TOKEN, newPassword: pw })
+    })
+      .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+      .then(function (r) {
+        if (r.ok && r.body && r.body.success) {
+          setMsg('Your password has been reset. You can now sign in with your new password.', true);
+          form.reset();
+        } else {
+          setMsg((r.body && r.body.error) || 'Could not reset your password. Please request a new link.', false);
+          submit.disabled = false;
+        }
+      })
+      .catch(function () { setMsg('Network error. Please try again.', false); submit.disabled = false; });
+  });
+</script>
+</body>
+</html>`);
 });
 
 // --- GOOGLE OAUTH 2.0 INTEGRATION ---
@@ -1047,6 +1339,9 @@ app.get('/api/auth/google/status', (req, res) => {
   res.json({
     configured: isConfigured,
     clientId: GOOGLE_WEB_CLIENT_ID,
+    // Exposed so the Android client can detect a client-id mismatch with the
+    // backend instead of failing with an opaque token-verification error.
+    androidClientId: GOOGLE_ANDROID_CLIENT_ID,
     authorizedOrigin: appUrl,
     redirectUri: `${appUrl}/auth/google/callback`,
     isNativeSupported: true,
@@ -1091,6 +1386,13 @@ app.get('/api/auth/google/url', (req, res) => {
 
 // Single-use nonce generator for Google Sign-In (Credential Manager / Google Identity)
 app.post('/api/auth/google/nonce', (req, res) => {
+  // Nonces are a bounded server resource; stop one client from churning the
+  // pool faster than legitimate sign-ins can consume it.
+  const ip = req.ip || req.socket.remoteAddress || '127.0.0.1';
+  const { allowed, retryAfter } = checkRateLimit(`nonce:${ip}`, 20);
+  if (!allowed) {
+    return res.status(429).json({ error: 'Too many sign-in attempts. Please wait a moment and try again.', retryAfter });
+  }
   const nonce = issueGoogleSignInNonce();
   res.json({ nonce });
 });
@@ -1149,30 +1451,27 @@ app.post('/api/auth/google/native', async (req, res) => {
 // Endpoint for popup token client validation with Google UserInfo
 app.post('/api/auth/google/token', async (req, res) => {
   try {
-    const { accessToken, email, name, picture, sub } = req.body;
-    if (!accessToken || !email) {
-      return res.status(400).json({ error: 'Missing access token or email.' });
+    const { accessToken } = req.body;
+    if (!accessToken || typeof accessToken !== 'string') {
+      return res.status(400).json({ error: 'Missing Google access token.' });
     }
 
-    // Double check token validity directly against Google's tokeninfo API
-    const tokenInfoRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`);
-    if (!tokenInfoRes.ok) {
-      return res.status(401).json({ error: 'Invalid or expired Google OAuth access token.' });
+    // SECURITY: any email/sub/name/picture in the request body is NEVER
+    // trusted. Identity comes exclusively from Google for this exact token:
+    // tokeninfo proves the token is Google-issued, unexpired and minted for
+    // this web client; UserInfo supplies the verified identity bound to it.
+    // An attacker with their own valid token therefore cannot authenticate as
+    // another account by editing request-body fields.
+    const check = await verifyGoogleAccessToken(accessToken, GOOGLE_WEB_CLIENT_ID);
+    if (!check.ok) {
+      return res.status(check.status ?? 401).json({ error: check.error ?? 'Google sign-in could not be verified.' });
     }
-    const tokenInfo = await tokenInfoRes.json();
-    if (tokenInfo.aud && tokenInfo.aud !== GOOGLE_WEB_CLIENT_ID && tokenInfo.azp !== GOOGLE_WEB_CLIENT_ID) {
-      return res.status(401).json({ error: 'Token audience does not match this application client.' });
-    }
-
-    const verifiedEmail = (email || tokenInfo.email)?.toLowerCase().trim();
-    const verifiedSub = sub || tokenInfo.sub || tokenInfo.user_id;
-    const verifiedName = name || verifiedEmail.split('@')[0] || 'Google User';
 
     const { user, token } = findOrCreateGoogleUser({
-      googleId: verifiedSub,
-      email: verifiedEmail,
-      name: verifiedName,
-      avatarUrl: picture,
+      googleId: check.profile.sub,
+      email: check.profile.email,
+      name: check.profile.name || check.profile.email.split('@')[0] || 'Google User',
+      avatarUrl: check.profile.picture,
     });
 
     const usage = getDailyUsage(user.id, user.plan === 'pro');
@@ -1263,10 +1562,22 @@ app.get(['/auth/google/callback', '/auth/google/callback/', '/auth/callback', '/
     `);
   }
 
-  // Retrieve stored redirectUri from state
-  const stateData = typeof state === 'string' ? googleOAuthStates.get(state) : null;
-  if (typeof state === 'string') {
+  // Retrieve stored redirectUri from state. The state is REQUIRED and
+  // single-use: without it the callback could be driven without the CSRF
+  // token the sign-in URL issued, and with a stale one the redirect_uri
+  // could be guessed. Missing, reused or expired states are refused.
+  const stateData = typeof state === 'string' && state ? googleOAuthStates.get(state) || null : null;
+  if (typeof state === 'string' && state) {
     googleOAuthStates.delete(state);
+  }
+  if (!stateData || Date.now() - stateData.createdAt > 15 * 60 * 1000) {
+    return res.status(400).send(
+      `<!doctype html><html><head><meta charset="utf-8"><title>Sign-in failed</title>` +
+      `<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}` +
+      `main{text-align:center;padding:32px}button{margin-top:16px;padding:10px 24px;border:0;border-radius:8px;background:#6366f1;color:#fff;font-size:1rem}</style></head>` +
+      `<body><main><h1>Sign-in session expired</h1><p>This sign-in link is no longer valid. Please start again.</p>` +
+      `<button onclick="location.href='/'">Back to the app</button></main></body></html>`
+    );
   }
 
   const appUrl = (process.env.APP_URL || '').replace(/\/$/, '');
@@ -1306,8 +1617,17 @@ app.get(['/auth/google/callback', '/auth/google/callback/', '/auth/callback', '/
     }
 
     const profile = (await userRes.json()) as any;
-    if (!profile.email) {
+    // Identity comes only from Google's UserInfo response for this exact
+    // authorization code: the subject must exist and the email must be
+    // verified before an account can be found or created.
+    if (!profile.sub || typeof profile.sub !== 'string') {
+      throw new Error('Google did not return a valid account identifier.');
+    }
+    if (!profile.email || typeof profile.email !== 'string') {
       throw new Error('Google did not provide an email address.');
+    }
+    if (profile.email_verified !== true && profile.email_verified !== 'true') {
+      throw new Error('Google account email is not verified.');
     }
 
     // 3. Find or create user in our secure server store
@@ -1415,8 +1735,19 @@ app.get(['/auth/google/callback', '/auth/google/callback/', '/auth/callback', '/
 });
 
 app.get('/api/auth/me', (req, res) => {
+  const authHeader = req.headers.authorization;
+  const presentedToken = authHeader && authHeader.startsWith('Bearer ')
+    ? authHeader.slice(7).trim()
+    : '';
   const { user, identifier, isPro } = getAuthContext(req);
   if (!user) {
+    // A request that presented a token which is no longer valid (expired,
+    // signed out, or revoked by a password reset) is an unauthorized
+    // request, so the client learns it must re-authenticate. Anonymous
+    // requests without a token keep the usage-only response.
+    if (presentedToken) {
+      return res.status(401).json({ error: 'Unauthorized.', authenticated: false, user: null });
+    }
     const usage = getDailyUsage(identifier, isPro);
     return res.json({
       authenticated: false,
@@ -1457,11 +1788,25 @@ app.post('/api/auth/logout', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.delete('/api/auth/account', (req, res) => {
+app.delete('/api/auth/account', async (req, res) => {
   const { user } = getAuthContext(req);
   if (!user) return res.status(401).json({ error: 'Unauthorized.' });
 
+  const mark = getWriteMark();
   deleteUserAccount(user.id);
+
+  // Account deletion is a destructive request: never claim it succeeded
+  // until the database confirms every row is gone, otherwise a restart
+  // could resurrect the account.
+  const persisted = await confirmPersisted(mark, 8000);
+  if (!persisted) {
+    return res.status(503).json({
+      status: 'pending',
+      error: 'Your account has been removed from the active service and the deletion is queued for the database. It will complete once the database is reachable again.',
+      persistenceFailed: true,
+    });
+  }
+
   res.json({ status: 'ok', message: 'Account and all associated documents deleted.' });
 });
 
@@ -1481,7 +1826,7 @@ app.get('/api/user/usage', (req, res) => {
 // User self-serve plan route:
 // Note: per security requirements, normal users cannot self-upgrade to Pro; only downgrading to 'free' is permitted,
 // or upgrading if caller is the verified admin.
-app.post('/api/user/plan', (req, res) => {
+app.post('/api/user/plan', async (req, res) => {
   const { user } = getAuthContext(req);
   if (!user) return res.status(401).json({ error: 'Please sign in to manage your plan.' });
 
@@ -1498,8 +1843,16 @@ app.post('/api/user/plan', (req, res) => {
     });
   }
 
+  const mark = getWriteMark();
   const updated = updateUserPlan(user.id, plan);
   const usage = getDailyUsage(user.id, plan === 'pro');
+  const persisted = await confirmPersisted(mark, 8000);
+  if (!persisted) {
+    return res.status(503).json({
+      error: 'Plan change could not yet be saved to the database. It will apply once the database recovers.',
+      persistenceFailed: true,
+    });
+  }
   res.json({
     user: serializeUser(updated),
     usage,
@@ -1646,6 +1999,11 @@ app.post('/api/billing/google-play/verify-purchase', async (req, res) => {
 
   await deletePendingPurchase(cleanToken);
 
+  // Confirm the Pro grant, the purchase audit record and the pending-record
+  // cleanup reach PostgreSQL before reporting success: losing a paid
+  // subscription on restart is never acceptable.
+  const mark = getWriteMark();
+
   // 1. Activate Pro on user profile using authoritative Google expiry
   const updated = updateUserPlan(user.id, 'pro', proUntil);
 
@@ -1667,6 +2025,14 @@ app.post('/api/billing/google-play/verify-purchase', async (req, res) => {
   const usage = getDailyUsage(user.id, true);
 
   console.log(`[Google Play Billing] Verified purchase for user ${user.id}, SKU: ${verification.subscriptionId}, Order: ${verification.orderId}`);
+
+  const persisted = await confirmPersisted(mark, 8000);
+  if (!persisted) {
+    return res.status(503).json({
+      error: 'Purchase verified, but Pro could not yet be saved to the database. Your Pro access will activate automatically once the database recovers, or verify the purchase again in a moment.',
+      persistenceFailed: true,
+    });
+  }
 
   res.json({
     success: true,
@@ -1770,8 +2136,16 @@ app.post('/api/billing/google-play/restore-purchases', async (req, res) => {
   }
 
   if (activePurchase && activePurchase.expiryTime && activePurchase.expiryTime > now) {
+    const mark = getWriteMark();
     const updated = updateUserPlan(user.id, 'pro', activePurchase.expiryTime);
     const usage = getDailyUsage(user.id, true);
+    const persisted = await confirmPersisted(mark, 8000);
+    if (!persisted) {
+      return res.status(503).json({
+        error: 'Purchase verified, but Pro could not yet be saved to the database. Try restoring again in a moment.',
+        persistenceFailed: true,
+      });
+    }
     return res.json({
       success: true,
       restored: true,
@@ -1834,7 +2208,7 @@ app.get('/api/admin/users', (req, res) => {
 });
 
 // Grant or Revoke Pro status for a user (Owner / Admin only)
-app.post('/api/admin/users/:userId/plan', (req, res) => {
+app.post('/api/admin/users/:userId/plan', async (req, res) => {
   const { user: caller } = getAuthContext(req);
   if (!caller) {
     return res.status(401).json({ error: 'Authentication required.' });
@@ -1850,8 +2224,16 @@ app.post('/api/admin/users/:userId/plan', (req, res) => {
   }
 
   try {
+    const mark = getWriteMark();
     const updated = updateUserPlan(userId, plan);
     const usage = getDailyUsage(updated.id, plan === 'pro');
+    const persisted = await confirmPersisted(mark, 8000);
+    if (!persisted) {
+      return res.status(503).json({
+        error: 'Plan change could not yet be saved to the database. It will apply once the database recovers.',
+        persistenceFailed: true,
+      });
+    }
     res.json({
       success: true,
       message: plan === 'pro'
@@ -1990,6 +2372,22 @@ app.post('/api/documents/sync', async (req, res) => {
   res.json({ documents: synced });
 });
 
+// Serialize RTDN processing per purchase token: two DIFFERENT events for the
+// same subscription must never interleave (for example a renewal racing a
+// cancellation), so each token gets an in-process async mutex. Exact
+// duplicates are rejected earlier by the atomic claim.
+const rtdnTokenLocks = new Map<string, Promise<unknown>>();
+
+async function withRtdnTokenLock<T>(token: string, fn: () => Promise<T>): Promise<T> {
+  const prev = rtdnTokenLocks.get(token) ?? Promise.resolve();
+  const next = prev.then(fn, fn);
+  rtdnTokenLocks.set(token, next);
+  void (next as Promise<unknown>).catch(() => undefined).then(() => {
+    if (rtdnTokenLocks.get(token) === next) rtdnTokenLocks.delete(token);
+  });
+  return next;
+}
+
 // Google Play Real-Time Developer Notifications (RTDN via Google Cloud Pub/Sub)
 app.post('/api/billing/google-play/rtdn', async (req, res) => {
   const pushAudience = process.env.RTDN_PUSH_AUDIENCE || '';
@@ -2024,8 +2422,21 @@ app.post('/api/billing/google-play/rtdn', async (req, res) => {
   // 1. Persistent message deduplication
   const rawMsgId = message.messageId || `msg_${notificationData.eventTimeMillis || Date.now()}_${notificationData.subscriptionNotification?.purchaseToken || 'gen'}`;
   const messageId = String(rawMsgId).trim();
+  const claimTime = Number(notificationData.eventTimeMillis) || Date.now();
 
-  if (await hasProcessedRtdnEvent(messageId)) {
+  // Atomic deduplication claim: the INSERT ... ON CONFLICT DO NOTHING either
+  // wins (this caller processes the event) or loses (it was already
+  // recorded), so concurrent duplicate notifications can never both pass a
+  // has-processed check and both apply.
+  let claimed: boolean;
+  try {
+    claimed = await claimRtdnEvent(messageId, claimTime);
+  } catch (err: any) {
+    console.error('[RTDN] Could not record event claim; asking Pub/Sub to redeliver:', err?.message || err);
+    return res.status(503).json({ error: 'Temporary storage failure; the notification will be redelivered.' });
+  }
+
+  if (!claimed) {
     return res.status(200).json({ success: true, duplicate: true });
   }
 
@@ -2054,6 +2465,11 @@ app.post('/api/billing/google-play/rtdn', async (req, res) => {
     const cleanToken = String(purchaseToken).trim();
     const cleanSku = subscriptionId ? String(subscriptionId).trim() : '';
     const eventTimeMillis = Number(notificationData.eventTimeMillis) || Date.now();
+
+    // Serialize all processing for this purchase token, so two different
+    // notifications for the same subscription (a renewal racing a
+    // cancellation, say) can never interleave their read-modify-write steps.
+    await withRtdnTokenLock(cleanToken, async () => {
 
     // Out-of-order delivery protection: do not process if an event with a newer timestamp was already processed
     const lastEventTime = await getLastRtdnEventTime(cleanToken);
@@ -2136,6 +2552,7 @@ app.post('/api/billing/google-play/rtdn', async (req, res) => {
     }
 
     await recordRtdnEvent(messageId, eventTimeMillis, cleanToken, notificationType);
+    }); // end withRtdnTokenLock
   } else {
     await recordRtdnEvent(messageId, Date.now());
   }
@@ -2150,6 +2567,10 @@ app.all('/api/*', (req, res) => {
 
 // Vite middleware & production static setup
 async function startServer() {
+  // Do not accept traffic until the store (migrations + cache hydration) is
+  // ready; if a required database is unreachable this rejects and startup fails.
+  await storeReady;
+
   if (process.env.SERVE_FRONTEND === 'false') {
     // API-only mode (used in test suite)
   } else {
@@ -2241,13 +2662,17 @@ async function startServer() {
   process.on('SIGINT', () => { void shutdown('SIGINT'); });
 
   server.on('error', (err: any) => {
-    if (err && err.code === 'EADDRINUSE' && PORT !== 3000) {
+    if (err && err.code === 'EADDRINUSE' && PORT !== 3000 && process.env.DISABLE_PORT_FALLBACK !== 'true') {
       console.warn(`[Server] Port ${PORT} already in use, falling back to port 3000...`);
       app.listen(3000, '0.0.0.0', () => {
         console.log(`Document Helper server running at http://0.0.0.0:3000`);
       });
     } else {
       console.error('[Server] Listen error:', err);
+      // In tests the port fallback is disabled so a port collision fails fast
+      // instead of silently binding a different port (which would leave the
+      // harness talking to the wrong server).
+      if (process.env.DISABLE_PORT_FALLBACK === 'true') process.exit(1);
     }
   });
 }

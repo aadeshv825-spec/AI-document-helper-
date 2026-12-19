@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: ai-document-helper
+    env: node
+    # npm ci keeps the install byte-identical to package-lock.json (the CI
+    # pipeline audits the lockfile, so production must build from it too).
+    buildCommand: npm ci && npm run build
+    startCommand: node dist/server.cjs
+    envVars:
+      # Node 22 is the version the code is developed and CI-tested with.
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: REQUIRE_DATABASE
+        value: true
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # Password reset email delivery (Resend). APP_URL must be HTTPS or the
+      # server refuses to send reset emails.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: PASSWORD_RESET_EMAIL_FROM
+        sync: false
+      # Google Play Real-Time Developer Notifications (Pub/Sub push). The
+      # server rejects unsigned RTDN pushes without these.
+      - key: RTDN_PUSH_AUDIENCE
+        sync: false
+      - key: RTDN_PUSH_SERVICE_ACCOUNT
+        sync: false

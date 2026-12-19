@@ -25,6 +25,17 @@ android {
         def prodUrl = System.getenv("PRODUCTION_API_BASE_URL") ?: System.getenv("VITE_API_BASE_URL") ?: ""
         resValue "string", "production_web_url", prodUrl
 
+        // A release build is useless without a reachable production backend:
+        // the WebView loads from app assets, so API calls need an absolute
+        // https:// base URL. Fail the build instead of shipping a silent
+        // no-backend app.
+        if (isReleaseTask && !prodUrl.startsWith('https://')) {
+            throw new GradleException(
+                "ERROR: PRODUCTION_API_BASE_URL must be set to an https:// URL for release builds " +
+                "(got '" + (prodUrl.isEmpty() ? '<empty>' : prodUrl) + "')."
+            )
+        }
+
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary true

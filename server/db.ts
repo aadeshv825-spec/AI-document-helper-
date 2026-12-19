@@ -1,4 +1,6 @@
+import crypto from 'crypto';
 import pg from 'pg';
+import { hashPassword, PASSWORD_ITERATIONS } from './password.ts';
 
 // -------------------------------------------------------------
 // POSTGRESQL PERSISTENCE (Cloud SQL / any managed PostgreSQL)
@@ -18,6 +20,14 @@ const { Pool } = pg;
 export interface PersistedSession {
   tokenHash: string;
   userId: string;
+  createdAt: number;
+  expiresAt: number;
+}
+
+export interface PersistedPasswordReset {
+  tokenHash: string;
+  userId: string;
+  email: string;
   createdAt: number;
   expiresAt: number;
 }
@@ -128,6 +138,23 @@ const MIGRATIONS: Migration[] = [
         ON app_pending_purchases (obfuscated_external_account_id)`,
     ],
   },
+  {
+    version: 3,
+    name: 'password_reset_tokens',
+    statements: [
+      `CREATE TABLE IF NOT EXISTS app_password_resets (
+        token_hash TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        email TEXT NOT NULL,
+        created_at BIGINT NOT NULL,
+        expires_at BIGINT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS app_password_resets_user_id_idx
+        ON app_password_resets (user_id)`,
+      `CREATE INDEX IF NOT EXISTS app_password_resets_expires_at_idx
+        ON app_password_resets (expires_at)`,
+    ],
+  },
 ];
 
 // Arbitrary constant used to serialise migrations across instances.
@@ -187,12 +214,24 @@ export class PostgresStore {
   private closing = false;
 
   constructor(connectionString: string) {
-    this.pool = new Pool({
+    const isRemote = !connectionString.includes('localhost')
+      && !connectionString.includes('127.0.0.1')
+      && !connectionString.includes('/cloudsql/');
+
+    const poolConfig: pg.PoolConfig = {
       connectionString,
       max: 5,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,
-    });
+    };
+
+    if (isRemote) {
+      // Neon (and other managed PostgreSQL) require TLS. Validate the server
+      // certificate against Node's root CA store rather than skipping verification.
+      poolConfig.ssl = { rejectUnauthorized: true };
+    }
+
+    this.pool = new Pool(poolConfig);
 
     this.pool.on('error', (err: Error) => {
       console.error(
@@ -605,6 +644,53 @@ export class PostgresStore {
     });
   }
 
+  /**
+   * Runs a multi-statement transaction inside the ordered write queue, so it
+   * is serialized with every queued write and can never be overtaken by an
+   * older queued mutation of the same row. The queue always continues after
+   * a failed transaction (the caller receives the rejection instead).
+   */
+  enqueueTransaction<T>(
+    label: string,
+    fn: (client: {
+      query: (sql: string, params?: unknown[]) => Promise<any>;
+    }) => Promise<T>
+  ): Promise<T> {
+    const run = this.queue.then(() => this.runTransaction(label, fn));
+    // The queue chain must survive a failed transaction.
+    this.queue = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
+  }
+
+  private async runTransaction<T>(
+    label: string,
+    fn: (client: {
+      query: (sql: string, params?: unknown[]) => Promise<any>;
+    }) => Promise<T>
+  ): Promise<T> {
+    const client = await this.pool.connect();
+
+    try {
+      await client.query('BEGIN');
+      const result = await fn(client);
+      await client.query('COMMIT');
+      return result;
+    } catch (err: any) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      console.error(
+        `[DB] Transaction failed (${label}); rolled back:`,
+        err?.code || '',
+        err?.message || err
+      );
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
   /** Sequence number of the most recently queued write. */
   writeMark(): number {
     return this.writeSeq;
@@ -892,5 +978,172 @@ export class PostgresStore {
       'DELETE FROM app_pending_purchases WHERE purchase_token = $1',
       [purchaseToken]
     );
+  }
+
+  // -----------------------------------------------------------
+  // PASSWORD RESET TOKENS
+  // -----------------------------------------------------------
+
+  insertPasswordReset(record: PersistedPasswordReset): void {
+    this.enqueue(
+      `insert password reset for ${record.userId}`,
+      `INSERT INTO app_password_resets (token_hash, user_id, email, created_at, expires_at)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (token_hash) DO NOTHING`,
+      [
+        record.tokenHash,
+        record.userId,
+        record.email,
+        record.createdAt,
+        record.expiresAt,
+      ]
+    );
+  }
+
+  deletePasswordReset(tokenHash: string): void {
+    this.enqueue(
+      'delete password reset',
+      'DELETE FROM app_password_resets WHERE token_hash = $1',
+      [tokenHash]
+    );
+  }
+
+  deletePasswordResetsForUser(userId: string): void {
+    this.enqueue(
+      `delete password resets for ${userId}`,
+      'DELETE FROM app_password_resets WHERE user_id = $1',
+      [userId]
+    );
+  }
+
+  deleteExpiredPasswordResets(now: number): void {
+    this.enqueue(
+      'delete expired password resets',
+      'DELETE FROM app_password_resets WHERE expires_at <= $1',
+      [now]
+    );
+  }
+
+  /**
+   * Atomically claims an RTDN event for processing: the INSERT ... ON CONFLICT
+   * DO NOTHING is a single atomic statement, so only one caller (per instance
+   * or across instances sharing the database) can win a given messageId. This
+   * replaces the racy "hasProcessed then record later" check-then-act pattern.
+   */
+  async claimRtdnEvent(
+    eventId: string,
+    eventTimeMillis: number,
+    purchaseToken?: string,
+    notificationType?: number
+  ): Promise<boolean> {
+    const res = await this.pool.query(
+      `INSERT INTO app_rtdn_events (event_id, event_time_millis, purchase_token, notification_type)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (event_id) DO NOTHING
+       RETURNING event_id`,
+      [eventId, eventTimeMillis, purchaseToken || null, notificationType ?? null]
+    );
+    return (res.rowCount ?? 0) > 0;
+  }
+
+  /**
+   * Consumes a password-reset token and applies the new password hash in ONE
+   * atomic PostgreSQL transaction:
+   *   1. the token row is deleted (single-use claim, safe under concurrency),
+   *   2. the user row is updated with the new password hash,
+   *   3. every session of the user is revoked.
+   * If any step fails the whole transaction rolls back, so a valid token is
+   * never burned when the password update cannot be committed. Expired tokens
+   * are still consumed (so they cannot be replayed) but never change anything.
+   */
+  async completePasswordReset(
+    tokenHash: string,
+    newPassword: string,
+    now: number
+  ): Promise<
+    | { outcome: 'ok'; claimed: PersistedPasswordReset; updatedUser: any }
+    | { outcome: 'expired' | 'invalid' | 'user-missing'; claimed: PersistedPasswordReset | null }
+  > {
+    return this.enqueueTransaction('complete password reset', async (client) => {
+      const claimRes = await client.query(
+        `DELETE FROM app_password_resets WHERE token_hash = $1
+         RETURNING user_id, email, created_at, expires_at`,
+        [tokenHash]
+      );
+
+      if (!claimRes.rows.length) {
+        return { outcome: 'invalid' as const, claimed: null };
+      }
+
+      const row = claimRes.rows[0];
+      const claimed: PersistedPasswordReset = {
+        tokenHash,
+        userId: row.user_id,
+        email: row.email,
+        createdAt: Number(row.created_at),
+        expiresAt: Number(row.expires_at),
+      };
+
+      if (claimed.expiresAt <= now) {
+        return { outcome: 'expired' as const, claimed };
+      }
+
+      const userRes = await client.query(
+        'SELECT data FROM app_users WHERE id = $1',
+        [claimed.userId]
+      );
+      if (!userRes.rows.length) {
+        return { outcome: 'user-missing' as const, claimed };
+      }
+
+      const user =
+        typeof userRes.rows[0].data === 'string'
+          ? JSON.parse(userRes.rows[0].data)
+          : userRes.rows[0].data;
+
+      // Apply the new password with the same hashing scheme the login
+      // verifier uses, mirroring the development-mode path in store.ts.
+      const salt = crypto.randomBytes(16).toString('hex');
+      user.passwordHash = hashPassword(newPassword, salt);
+      user.salt = salt;
+      user.passwordIterations = PASSWORD_ITERATIONS;
+      user.authProvider = user.authProvider || 'password';
+
+      await client.query(
+        `UPDATE app_users SET data = $2, updated_at = now() WHERE id = $1`,
+        [claimed.userId, JSON.stringify(user)]
+      );
+      await client.query(
+        'DELETE FROM app_sessions WHERE user_id = $1',
+        [claimed.userId]
+      );
+
+      return { outcome: 'ok' as const, claimed, updatedUser: user };
+    });
+  }
+
+  /**
+   * Atomically consumes a reset token: the row is deleted and returned in a
+   * single statement, so two concurrent confirmations can never both succeed.
+   * The row is removed even if it has expired (expiry is checked by the
+   * caller), so a token can never be replayed.
+   */
+  async consumePasswordReset(
+    tokenHash: string
+  ): Promise<PersistedPasswordReset | null> {
+    const res = await this.pool.query(
+      `DELETE FROM app_password_resets WHERE token_hash = $1
+       RETURNING user_id, email, created_at, expires_at`,
+      [tokenHash]
+    );
+    if (!res.rows.length) return null;
+    const row = res.rows[0];
+    return {
+      tokenHash,
+      userId: row.user_id,
+      email: row.email,
+      createdAt: Number(row.created_at),
+      expiresAt: Number(row.expires_at),
+    };
   }
 }
