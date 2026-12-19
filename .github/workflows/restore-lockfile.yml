@@ -1,0 +1,32 @@
+name: Restore lockfile content
+
+on:
+  push:
+    branches:
+      - repair/audit-2026-12
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    if: startsWith(github.event.head_commit.message, 'chore:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore package-lock.json if it is base64-encoded text
+        run: |
+          set -e
+          if python3 -c "import json; json.load(open('package-lock.json'))" 2>/dev/null; then
+            echo "package-lock.json already valid JSON; nothing to do"
+            exit 0
+          fi
+          base64 -d package-lock.json > package-lock.json.restored
+          echo "393755665ea24045af7943f14a5313772a87c9dd89297e8fca9c5533e41b27be  package-lock.json.restored" | sha256sum -c -
+          mv package-lock.json.restored package-lock.json
+          git config user.name "Aadesh Verma"
+          git config user.email "aadeshv825@gmail.com"
+          git add package-lock.json
+          git rm -q .github/workflows/restore-lockfile.yml
+          git commit -m "fix(ci): restore package-lock.json content (undo double-encoding from API commit)"
+          git push origin HEAD:repair/audit-2026-12
